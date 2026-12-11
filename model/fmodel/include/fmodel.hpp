@@ -12,50 +12,41 @@
  */
 namespace tcmodel {
 
-using Fp16Bits = std::uint16_t;  ///< FP16 的原始位编码。
-using Fp32Bits = std::uint32_t;  ///< FP32 的原始位编码。
-inline constexpr Fp32Bits canonical_nan =
-    0x7fc00000U;  ///< 统一的正号 quiet NaN。
+using Fp16Bits                          = std::uint16_t;  ///< FP16 的原始位编码。
+using Fp32Bits                          = std::uint32_t;  ///< FP32 的原始位编码。
+inline constexpr Fp32Bits canonical_nan = 0x7fc00000U;    ///< 统一的正号 quiet NaN。
 
 /** @brief 浮点位编码的数值分类。 */
 enum class FloatClass { zero, subnormal, normal, infinity, nan };
 
 /** @brief 浮点解码结果；有限值等于 (-1)^sign × significand × 2^exponent。 */
 struct DecodedFloat {
-  std::uint32_t bits{};         ///< 保留输入的原始编码，包括 NaN 载荷。
-  unsigned bit_width{};         ///< 输入编码宽度，取 16 或 32。
-  bool sign{};                  ///< 符号位，负数为真。
-  FloatClass classification{};  ///< 数值分类。
-  std::uint32_t significand{};  ///< 有限数的整数尾数，规格化数包含隐藏位。
-  int exponent{};               ///< 整数尾数对应的二进制缩放指数；特殊值置零。
+  std::uint32_t bits{};            ///< 保留输入的原始编码，包括 NaN 载荷。
+  unsigned      bit_width{};       ///< 输入编码宽度，取 16 或 32。
+  bool          sign{};            ///< 符号位，负数为真。
+  FloatClass    classification{};  ///< 数值分类。
+  std::uint32_t significand{};     ///< 有限数的整数尾数，规格化数包含隐藏位。
+  int           exponent{};        ///< 整数尾数对应的二进制缩放指数；特殊值置零。
 };
 
 /** @brief FP16 乘法的完整乘积；有限非零乘积可被 FP32 精确表示。 */
 struct Product {
-  bool sign{};                  ///< 乘积符号；零值保留异或得到的符号。
-  FloatClass classification{};  ///< 乘积分类；0×Inf 为 NaN。
-  std::uint32_t significand{};  ///< 完整整数乘积尾数，最多 22 位。
-  int exponent{};               ///< 完整尾数对应的二进制缩放指数。
-  Fp32Bits bits{};              ///< 乘积对应的 FP32 编码，NaN 统一规范化。
+  bool          sign{};            ///< 乘积符号；零值保留异或得到的符号。
+  FloatClass    classification{};  ///< 乘积分类；0×Inf 为 NaN。
+  std::uint32_t significand{};     ///< 完整整数乘积尾数，最多 22 位。
+  int           exponent{};        ///< 完整尾数对应的二进制缩放指数。
+  Fp32Bits      bits{};            ///< 乘积对应的 FP32 编码，NaN 统一规范化。
 };
 
 /** @brief 功能阶段标识，不表示周期或寄存器边界。 */
-enum class Stage {
-  decode_a,
-  decode_b,
-  decode_c,
-  multiply,
-  reduce_dp,
-  reduce_partials,
-  accumulate
-};
+enum class Stage { decode_a, decode_b, decode_c, multiply, reduce_dp, reduce_partials, accumulate };
 /** @brief 阶段节点执行的操作；forward 不执行浮点加法。 */
 enum class Operation { decode, multiply, add, forward };
 
 /** @brief 追踪中的位编码值。 */
 struct BitValue {
-  std::uint32_t bits{};  ///< 原始位编码。
-  unsigned bit_width{};  ///< 编码宽度，取 16 或 32。
+  std::uint32_t bits{};       ///< 原始位编码。
+  unsigned      bit_width{};  ///< 编码宽度，取 16 或 32。
 };
 
 /** @brief 输出矩阵中的元素坐标。 */
@@ -66,31 +57,31 @@ struct Coordinate {
 
 /** @brief 结构计算路径的一个阶段节点；编号等于节点在追踪数组中的下标。 */
 struct TraceNode {
-  std::size_t id{};                    ///< 本次点积内唯一的节点编号。
-  Stage stage{};                       ///< 节点所属的逻辑阶段。
-  Operation operation{};               ///< 节点执行的操作。
-  Coordinate coordinate{};             ///< 本节点对应的输出矩阵元素。
-  std::optional<std::size_t> k_index;  ///< 输入或乘积对应的 K 下标。
-  std::optional<std::size_t> group;    ///< DP 分组下标；跨组归约时为空。
-  std::size_t level{};                 ///< 当前归约阶段内从零开始的树层级。
-  std::vector<std::size_t> parents;    ///< 输入来源节点编号，按操作数顺序排列。
-  std::vector<BitValue> inputs;        ///< 节点输入的位编码。
-  BitValue output{};                   ///< 节点输出的位编码。
-  std::optional<DecodedFloat> decoded;  ///< 解码阶段的字段信息。
-  std::optional<Product> product;       ///< 乘法阶段的完整乘积信息。
+  std::size_t                 id{};          ///< 本次点积内唯一的节点编号。
+  Stage                       stage{};       ///< 节点所属的逻辑阶段。
+  Operation                   operation{};   ///< 节点执行的操作。
+  Coordinate                  coordinate{};  ///< 本节点对应的输出矩阵元素。
+  std::optional<std::size_t>  k_index;       ///< 输入或乘积对应的 K 下标。
+  std::optional<std::size_t>  group;         ///< DP 分组下标；跨组归约时为空。
+  std::size_t                 level{};       ///< 当前归约阶段内从零开始的树层级。
+  std::vector<std::size_t>    parents;       ///< 输入来源节点编号，按操作数顺序排列。
+  std::vector<BitValue>       inputs;        ///< 节点输入的位编码。
+  BitValue                    output{};      ///< 节点输出的位编码。
+  std::optional<DecodedFloat> decoded;       ///< 解码阶段的字段信息。
+  std::optional<Product>      product;       ///< 乘法阶段的完整乘积信息。
 };
 
 /** @brief 单个点积的结构配置。 */
 struct DotConfig {
-  std::size_t dp_width{4};  ///< DP 分组宽度，只允许 4、8、16。
-  bool trace{false};        ///< 是否记录结构路径的全部有效阶段节点。
+  std::size_t dp_width{4};   ///< DP 分组宽度，只允许 4、8、16。
+  bool        trace{false};  ///< 是否记录结构路径的全部有效阶段节点。
 };
 
 /** @brief 一个点积的两条数值路径及可选追踪结果。 */
 struct DotResult {
-  Fp32Bits exact{};              ///< 精确求和并在最后一次 RNE 舍入的结果。
-  Fp32Bits structural{};         ///< 平衡 FP32 加法树归约后再加入 C 的结果。
-  std::vector<TraceNode> trace;  ///< 结构路径追踪；关闭追踪时为空。
+  Fp32Bits               exact{};       ///< 精确求和并在最后一次 RNE 舍入的结果。
+  Fp32Bits               structural{};  ///< 平衡 FP32 加法树归约后再加入 C 的结果。
+  std::vector<TraceNode> trace;         ///< 结构路径追踪；关闭追踪时为空。
 };
 
 /** @brief 矩阵乘加的逻辑尺寸。 */
@@ -102,18 +93,17 @@ struct Shape {
 
 /** @brief MMA 的逻辑分组与追踪配置。 */
 struct MmaConfig {
-  Shape shape{};            ///< 本次计算的矩阵尺寸。
-  std::size_t dp_width{4};  ///< DP 分组宽度，只允许 4、8、16。
-  std::optional<Coordinate>
-      trace_element;  ///< 需要追踪的唯一输出元素；空值关闭追踪。
+  Shape                     shape{};        ///< 本次计算的矩阵尺寸。
+  std::size_t               dp_width{4};    ///< DP 分组宽度，只允许 4、8、16。
+  std::optional<Coordinate> trace_element;  ///< 需要追踪的唯一输出元素；空值关闭追踪。
 };
 
 /** @brief 按行优先排列的 MMA 结果。 */
 struct MmaResult {
-  Shape shape{};                     ///< 输出对应的矩阵尺寸。
-  std::vector<Fp32Bits> exact;       ///< 各输出元素的精确参考结果。
-  std::vector<Fp32Bits> structural;  ///< 各输出元素的结构计算结果。
-  std::vector<TraceNode> trace;      ///< 所选输出元素的结构路径追踪。
+  Shape                  shape{};     ///< 输出对应的矩阵尺寸。
+  std::vector<Fp32Bits>  exact;       ///< 各输出元素的精确参考结果。
+  std::vector<Fp32Bits>  structural;  ///< 各输出元素的结构计算结果。
+  std::vector<TraceNode> trace;       ///< 所选输出元素的结构路径追踪。
 };
 
 /** @brief 解码 FP16 原始位编码。
@@ -158,9 +148,8 @@ struct MmaResult {
  *  @throws std::invalid_argument 长度或 DP 宽度不合法。
  *  @note 单个点积的追踪坐标固定为 (0,0)。
  */
-[[nodiscard]] DotResult evaluate_dot(std::span<const Fp16Bits> a,
-                                     std::span<const Fp16Bits> b, Fp32Bits c,
-                                     DotConfig config = {});
+[[nodiscard]] DotResult evaluate_dot(std::span<const Fp16Bits> a, std::span<const Fp16Bits> b,
+                                     Fp32Bits c, DotConfig config = {});
 /** @brief 按行优先布局计算 D＝AB＋C，逐个输出元素拆分为 DP 任务。
  *  @param a 大小为 M×K 的 FP16 矩阵。
  *  @param b 大小为 K×N 的 FP16 矩阵。
@@ -169,10 +158,8 @@ struct MmaResult {
  *  @return 两条路径的矩阵结果及所选元素的追踪。
  *  @throws std::invalid_argument 尺寸、数组长度、DP 宽度或追踪坐标不合法。
  */
-[[nodiscard]] MmaResult evaluate_mma(std::span<const Fp16Bits> a,
-                                     std::span<const Fp16Bits> b,
-                                     std::span<const Fp32Bits> c,
-                                     MmaConfig config = {});
+[[nodiscard]] MmaResult evaluate_mma(std::span<const Fp16Bits> a, std::span<const Fp16Bits> b,
+                                     std::span<const Fp32Bits> c, MmaConfig config = {});
 /** @brief 返回阶段对应的稳定文本名称。
  *  @param stage 功能阶段。
  *  @return 用于追踪导出的名称。

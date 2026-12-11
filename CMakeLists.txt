@@ -23,7 +23,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(tcmodel_fmodel PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
 endif()
 
-add_executable(tcmodel_demo model/fmodel/src/demo.cpp)
+add_executable(tcmodel_demo model/fmodel/examples/demo.cpp)
 target_link_libraries(tcmodel_demo PRIVATE tcmodel::fmodel)
 
 install_project_targets(

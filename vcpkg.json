@@ -4,6 +4,10 @@
   "version-string": "0.1.0",
   "builtin-baseline": "256acc64012b23a13041d8705805e1f23b43a024",
   "features": {
+    "cmodel": {
+      "description": "构建 C++20 SystemC 周期模型",
+      "dependencies": ["systemc"]
+    },
     "softfloat-tests": {
       "description": "使用 SoftFloat 3e 对照验证浮点数值原语",
       "dependencies": ["softfloat"]

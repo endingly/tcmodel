@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.24)
 option(BUILD_TESTING "构建功能模型测试" ON)
+option(TCMODEL_BUILD_CMODEL "构建 SystemC 周期模型" ON)
 option(TCMODEL_SOFTFLOAT_TESTS "启用由 vcpkg 管理的 SoftFloat 3e 对照测试" ON)
+if(TCMODEL_BUILD_CMODEL)
+  list(APPEND VCPKG_MANIFEST_FEATURES cmodel)
+endif()
 if(BUILD_TESTING AND TCMODEL_SOFTFLOAT_TESTS)
   list(APPEND VCPKG_MANIFEST_FEATURES softfloat-tests)
   list(REMOVE_DUPLICATES VCPKG_MANIFEST_FEATURES)
@@ -12,6 +16,9 @@ include(GNUInstallDirs)
 include(register_headers)
 include(install_project_targets)
 include(CTest)
+if(BUILD_TESTING)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+endif()
 
 add_library(tcmodel_fmodel model/fmodel/src/fmodel.cpp)
 add_library(tcmodel::fmodel ALIAS tcmodel_fmodel)
@@ -26,9 +33,30 @@ endif()
 add_executable(tcmodel_demo model/fmodel/examples/demo.cpp)
 target_link_libraries(tcmodel_demo PRIVATE tcmodel::fmodel)
 
+set(tcmodel_components fmodel)
+if(TCMODEL_BUILD_CMODEL)
+  find_package(SystemCLanguage CONFIG REQUIRED)
+  if(SystemC_CXX_STANDARD LESS 20)
+    message(FATAL_ERROR "cmodel 需要以 C++20 构建的 SystemC，请使用本项目的 vcpkg overlay")
+  endif()
+  add_subdirectory(model/cmodel)
+  list(APPEND tcmodel_components cmodel)
+  install(TARGETS tcmodel_cmodel EXPORT tcmodelCmodelTargets
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+  install(DIRECTORY model/cmodel/include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/tcmodel/cmodel"
+    FILES_MATCHING PATTERN "*.hpp")
+  export(EXPORT tcmodelCmodelTargets FILE "${CMAKE_CURRENT_BINARY_DIR}/tcmodelCmodelTargets.cmake"
+    NAMESPACE tcmodel::)
+  install(EXPORT tcmodelCmodelTargets FILE tcmodelCmodelTargets.cmake NAMESPACE tcmodel::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/tcmodel")
+endif()
+
 install_project_targets(
   PROJECT tcmodel VERSION "${PROJECT_VERSION}" NAMESPACE tcmodel
-  TARGETS tcmodel_fmodel COMPONENTS fmodel
+  TARGETS tcmodel_fmodel COMPONENTS ${tcmodel_components}
+  CONFIG_TEMPLATE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tcmodelConfig.cmake.in"
   INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/model/fmodel/include"
   INCLUDE_DESTINATIONS "${CMAKE_INSTALL_INCLUDEDIR}/tcmodel/fmodel")
 
@@ -39,7 +67,6 @@ if(BUILD_TESTING)
 
   add_executable(numeric_driver model/fmodel/test/numeric_driver.cpp)
   target_link_libraries(numeric_driver PRIVATE tcmodel::fmodel)
-  find_package(Python3 REQUIRED COMPONENTS Interpreter)
   add_test(NAME exact_fraction_oracle COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/model/fmodel/test/test_oracle.py" "$<TARGET_FILE:numeric_driver>")
   add_test(NAME demo_cli COMMAND "${Python3_EXECUTABLE}"
@@ -48,6 +75,15 @@ if(BUILD_TESTING)
     "${CMAKE_CURRENT_SOURCE_DIR}/model/fmodel/test/test_cmake_package.py"
     "${CMAKE_COMMAND}" "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CXX_COMPILER}"
     "${CMAKE_INSTALL_LIBDIR}")
+  if(TCMODEL_BUILD_CMODEL)
+    add_test(NAME cmodel_package COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/model/cmodel/test/test_package.py"
+      "${CMAKE_COMMAND}" "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CXX_COMPILER}"
+      "${CMAKE_INSTALL_LIBDIR}" "${CMAKE_PREFIX_PATH}")
+    add_test(NAME cmodel_waveform COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/model/cmodel/test/test_waveform.py" "$<TARGET_FILE:cmodel_demo>")
+    set_tests_properties(cmake_package cmodel_package PROPERTIES RESOURCE_LOCK tcmodel_install)
+  endif()
 
   if(TCMODEL_SOFTFLOAT_TESTS)
     find_package(softfloat CONFIG REQUIRED)

@@ -28,6 +28,9 @@ def consumer(cmake, compiler, root, package_dir=None, source_dir=None, component
         'cmake_minimum_required(VERSION 3.24)\n'
         'project(consumer LANGUAGES CXX)\n'
         f'{setup}\n'
+        'if(TARGET SystemC::systemc OR TARGET tcmodel::cmodel)\n'
+        '  message(FATAL_ERROR "fmodel 消费者不应加载 SystemC 或 cmodel")\n'
+        'endif()\n'
         'add_executable(consumer main.cpp)\n'
         'target_link_libraries(consumer PRIVATE tcmodel::fmodel)\n', encoding="utf-8")
     (source / "main.cpp").write_text(
@@ -41,7 +44,8 @@ def consumer(cmake, compiler, root, package_dir=None, source_dir=None, component
         '}\n', encoding="utf-8")
     arguments = [cmake, "-S", source, "-B", build, "-G", "Ninja",
                  f"-DCMAKE_CXX_COMPILER={compiler}", "-DCMAKE_BUILD_TYPE=Release",
-                 "-DBUILD_TESTING=OFF", "-DTCMODEL_SOFTFLOAT_TESTS=OFF"]
+                 "-DBUILD_TESTING=OFF", "-DTCMODEL_SOFTFLOAT_TESTS=OFF", "-DTCMODEL_BUILD_CMODEL=OFF",
+                 "-DCMAKE_DISABLE_FIND_PACKAGE_SystemCLanguage=TRUE"]
     if package_dir:
         arguments.append(f"-Dtcmodel_DIR={package_dir}")
     if component != "fmodel":

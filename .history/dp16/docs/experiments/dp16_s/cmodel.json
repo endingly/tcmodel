@@ -1,0 +1,20 @@
+{
+  "source_sha256": "7a25347072873c8c3ab4d7452f5a8181a52d346cf9ae5fd9061a12700c5f4605",
+  "binary_sha256": "7c85272329a9d3986e70a1c6342433f4f2d580fcf114f2edd761d7803c2c4a64",
+  "results_sha256": "d2ee05a01d6bf8eee979e301812daad9a0f85339b3c8930aee71d45f37fe8d3f",
+  "cases": 188,
+  "warmup": 512,
+  "measure": 1024,
+  "tail": 64,
+  "k": 16,
+  "base": {
+    "dp": "fp16-k16",
+    "m": 16,
+    "n": 8,
+    "clock_mhz": 1500,
+    "max_cycles": 1000000,
+    "root_layout": "k16-banked",
+    "reduction_queue": 64,
+    "front_profile": 1
+  }
+}

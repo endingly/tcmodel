@@ -1,0 +1,15 @@
+{
+  "sources": "c4ac2963aef9af0f7221c996438f5f34a8b8fa08e166837f6eb3c6655a9caa97",
+  "script": "edffbf795cc04c853488eaef72818192e43262752995345fe89045f37ed00b44",
+  "mma": "e4314bdace2562062d1afee07fcbbd59757b62ca05c7d7c2ec8018f6a54517f8",
+  "numeric_driver": "b96ca6e4a2616c23bb19ce98b30be87e98482c65655b453eb8c29dcb4cce6950",
+  "helpers": {
+    "4": "de475ac763194f83397f0bbb708ccae95b0e850f5c4c65a3167e22e9e6d0271b",
+    "4b": "84a341fb3fffc6b534fe09e6e9c88ea097c5600bdc89970de06bbee85cbf8ea0",
+    "4b5": "d84871f95f0b5cd14a684e1ff3e63d4453753195eebae1e266e4d90b645bcd6a",
+    "4c": "9fa1a012594814b398a8157eeed7e26b4c7f5458df23b7ab6df5971e2b4b513b"
+  },
+  "seed": 20261213,
+  "samples_per_k": 128,
+  "measurements": 430
+}

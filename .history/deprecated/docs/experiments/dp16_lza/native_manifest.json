@@ -1,0 +1,33 @@
+{
+  "base": "16ddbd0 plus the uncommitted single-pipeline and LZA studies",
+  "default": "Fp16Finalization::cpa_lza",
+  "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "configuration": "Release + SystemC C++20, separate SoftFloat reference build",
+  "ctest": {
+    "model": 401,
+    "package": 2,
+    "verilator": 2,
+    "softfloat": 1
+  },
+  "sources": {
+    ".agent_idea/dp16-cpa-lza.md": "c14c83ee405bf6550b316e6affe12823f3063ce752a9eacbfbf558619d1c3c57",
+    ".agent_idea/fp16-single-pipeline.md": "8595a164ddc140d04008a752dc446159b4f02a688e74f6ebe4def841d1b0bd52",
+    "docs/cmodel_timing.md": "c2b200806f2c47a9a11823ac858cd914e05e1cbd1228b5ec32751b50a5a21d05",
+    "docs/dp16_lza.md": "57f0a32fba0f07fd68fa01cc2929a702f913e540826967aad77b99cc1d34b448",
+    "docs/experiments/dp16_lza/native_baseline.csv": "e361b1a39b44badbd5b4b61879282220b6c1bdb7e6eeb2cecc2f47b1058fde13",
+    "docs/experiments/dp16_lza/native_c.csv": "30ad6a1d90340583854d37dc63599d8fe7b23cecfc880f54c8c2042d3c627cab",
+    "docs/single_fp16.md": "a13c1e81c165194161ef7fe103a10b9d55e9f65ee3899a1c3cef2a7343bf51fd",
+    "model/cmodel/CMakeLists.txt": "0349351a6fe54370d6df36d4753714ee42b9ebbfe9b4273279012352dd287195",
+    "model/cmodel/examples/fp16_study.cpp": "539d1134314e6cba9a8a0b0bd6765218a68b39e0bc49ae3262a015d9f4f9b587",
+    "model/cmodel/include/fp16_pipeline.hpp": "8af19256fb5d54a102a25a6f0b809c6375bde8a870db50cbf9d3adc61030355e",
+    "model/cmodel/src/dp16_lza.hpp": "7b6d936f65c593ec32d7a3aa41f10c14adaed36c2a3b35761e459f3062c2a725",
+    "model/cmodel/src/fp16_pipeline.cpp": "eae4caf4440c0454da86a94c9142275fe9ad585ee8ef50ee6f081935572e1cb8",
+    "model/cmodel/src/resident_fp16.hpp": "039a7ac08e72bc01036a272b52bac782b33afc0003f576e65bb9ce8980c05ae3",
+    "model/cmodel/src/resident_run.hpp": "da1e2f799d18ffb512b61dc5c0ef2cc4382a3dd449f96a9771f5eeecf5b4e857",
+    "model/cmodel/test/dp16_lza_tests.cpp": "43affbc98d24d198887d40a4e60c24365a1db7a4d9e7e0002772a3523dc1d92a",
+    "rtl/experiment/lza/check.cpp": "f7ad6c9bc64dfd36618bffda8311649f373de862f65b2c5ec76208903a7b9c83"
+  },
+  "baseline": "e361b1a39b44badbd5b4b61879282220b6c1bdb7e6eeb2cecc2f47b1058fde13",
+  "old_test": "3fa98737a716c7418f0db3f90e5fcf94a25ffcf22985ae730cc9ff619f679132",
+  "explicit_baseline_test": "3fa98737a716c7418f0db3f90e5fcf94a25ffcf22985ae730cc9ff619f679132"
+}

@@ -1,0 +1,10 @@
+{
+  "source_sha256": "649f901da8e8d3e0da2e8544098a552d121c9f1420f94dcf597a45f2e7a215da",
+  "binary_sha256": "ea3e9dab30297d5f54dae946dea1d5a1a2f5ccae1632010294b1b111962d4ceb",
+  "warmup": 512,
+  "measure": 1024,
+  "tail": 64,
+  "k": 16,
+  "cases": 44,
+  "results_sha256": "777e17087de8ca66d229c303c3ef36353785e352849f8fe5962e4ba9772ef9ef"
+}

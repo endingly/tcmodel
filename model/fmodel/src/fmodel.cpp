@@ -18,8 +18,8 @@ constexpr Fp32Bits positive_infinity = 0x7f800000U;
 struct Magnitude {
   std::array<std::uint64_t, 5> words{};  ///< 低位在前的五个 64 位字。
 
-  /** @brief 将最多 32 位的整数尾数放入指定二进制位置。 */
-  static Magnitude term(std::uint32_t significand, int exponent) {
+  /** @brief 将最多 64 位的整数尾数放入指定二进制位置。 */
+  static Magnitude term(std::uint64_t significand, int exponent) {
     Magnitude  result;
     const auto shift   = static_cast<unsigned>(exponent + 149);
     const auto word    = shift / 64;
@@ -92,14 +92,14 @@ struct Magnitude {
     return remainder != 0 && (words[count / 64] & ((std::uint64_t{1} << remainder) - 1)) != 0;
   }
 
-  /** @brief 右移后提取低 32 位；调用者保证需要的尾数位均在此范围内。 */
-  std::uint32_t shifted(unsigned shift) const {
+  /** @brief 右移后提取低 64 位；调用者保证需要的尾数位均在此范围内。 */
+  std::uint64_t shifted(unsigned shift) const {
     const auto word   = shift / 64;
     const auto offset = shift % 64;
     auto       value  = words[word] >> offset;
     if (offset != 0 && word + 1 < words.size())
       value |= words[word + 1] << (64 - offset);
-    return static_cast<std::uint32_t>(value);
+    return value;
   }
 };
 
@@ -132,7 +132,7 @@ Fp32Bits round_fp32(const SignedMagnitude& value, bool negative_zero = false) {
     return negative_zero ? sign_mask : 0;
   const auto sign = value.sign ? sign_mask : 0;
   if (highest < 23)
-    return sign | value.magnitude.shifted(0);
+    return sign | static_cast<Fp32Bits>(value.magnitude.shifted(0));
   const auto shift       = static_cast<unsigned>(highest - 23);
   auto       significand = value.magnitude.shifted(shift);
   if (shift != 0 && value.magnitude.bit(shift - 1) &&
@@ -146,12 +146,7 @@ Fp32Bits round_fp32(const SignedMagnitude& value, bool negative_zero = false) {
   const auto exponent = static_cast<unsigned>(highest - 22);
   if (exponent >= 255)
     return sign | positive_infinity;
-  return sign | (exponent << 23) | (significand & 0x7fffffU);
-}
-
-/** @brief 识别 NaN 并统一编码，不改变其他数值的位模式。 */
-Fp32Bits canonicalize(Fp32Bits bits) {
-  return (bits & 0x7fffffffU) > positive_infinity ? canonical_nan : bits;
+  return sign | (exponent << 23) | static_cast<Fp32Bits>(significand & 0x7fffffU);
 }
 
 /** @brief 根据有限数的整数尾数与指数生成 FP32 编码。 */
@@ -161,97 +156,17 @@ Fp32Bits encode_finite(std::uint32_t significand, int exponent, bool sign) {
   return round_fp32(value, sign && significand == 0);
 }
 
-/** @brief 检查首版支持的 DP 分组宽度。 */
-void validate_width(std::size_t width) {
-  if (width != 4 && width != 8 && width != 16) {
-    throw std::invalid_argument("DP 宽度必须为 4、8 或 16");
-  }
-}
+PartialBits round_partial(const SignedMagnitude& x, unsigned g, bool negative_zero);
 
-/** @brief 为一次结构计算收集按拓扑顺序排列的追踪节点。 */
-struct TraceBuilder {
-  std::vector<TraceNode>* nodes{};       ///< 空指针表示关闭追踪。
-  Coordinate              coordinate{};  ///< 当前输出坐标。
-
-  /** @brief 添加一个节点并返回其编号；关闭追踪时返回零。 */
-  std::size_t append(TraceNode node) const {
-    if (nodes == nullptr)
-      return 0;
-    node.id         = nodes->size();
-    node.coordinate = coordinate;
-    nodes->push_back(std::move(node));
-    return nodes->back().id;
-  }
-
-  /** @brief 记录保留原始编码的解码节点。 */
-  std::size_t decode(const DecodedFloat& value, Stage stage,
-                     std::optional<std::size_t> k     = std::nullopt,
-                     std::optional<std::size_t> group = std::nullopt) const {
-    TraceNode node;
-    node.stage     = stage;
-    node.operation = Operation::decode;
-    node.k_index   = k;
-    node.group     = group;
-    node.inputs    = {{value.bits, value.bit_width}};
-    node.output    = {value.bits, value.bit_width};
-    node.decoded   = value;
-    return append(std::move(node));
-  }
-};
-
-/** @brief 归约树中的有效数据或无效补齐项。 */
-struct Cell {
-  bool        valid{};  ///< 补齐项为假，不参与任何浮点运算。
-  Fp32Bits    bits{};   ///< 有效节点的 FP32 编码。
-  std::size_t id{};     ///< 对应的追踪节点编号。
-};
-
-/** @brief 记录加法或无效输入旁路；旁路保持唯一有效操作数的位模式。 */
-Cell combine(Cell a, Cell b, const TraceBuilder& trace, Stage stage,
-             std::optional<std::size_t> group, std::size_t level) {
-  if (!a.valid && !b.valid)
-    return {};
-  TraceNode node;
-  node.stage     = stage;
-  node.group     = group;
-  node.level     = level;
-  node.operation = a.valid && b.valid ? Operation::add : Operation::forward;
-  for (const auto input : {a, b}) {
-    if (input.valid) {
-      node.parents.push_back(input.id);
-      node.inputs.push_back({input.bits, 32});
-    }
-  }
-  const auto bits = a.valid && b.valid ? add_fp32(a.bits, b.bits) : (a.valid ? a.bits : b.bits);
-  node.output     = {bits, 32};
-  return {true, bits, trace.append(std::move(node))};
-}
-
-/** @brief 执行固定宽度的相邻配对平衡树；缺失输入以无效项补齐。 */
-Cell reduce_cells(std::vector<Cell> cells, std::size_t width, const TraceBuilder& trace,
-                  Stage stage, std::optional<std::size_t> group = std::nullopt) {
-  cells.resize(width);
-  if (width == 1)
-    return combine(cells[0], {}, trace, stage, group, 0);
-  for (std::size_t level = 0; cells.size() > 1; ++level) {
-    std::vector<Cell> next;
-    next.reserve(cells.size() / 2);
-    for (std::size_t i = 0; i < cells.size(); i += 2) {
-      next.push_back(combine(cells[i], cells[i + 1], trace, stage, group, level));
-    }
-    cells = std::move(next);
-  }
-  return cells.front();
-}
-
-/** @brief 精确累加乘积及 C，特殊值规则独立于归约树的分组方式。 */
-Fp32Bits exact_sum(std::span<const Product> products, Fp32Bits c) {
-  SignedMagnitude value;
-  bool            nan               = false;
-  bool            positive_inf      = false;
-  bool            negative_inf      = false;
-  bool            all_negative_zero = true;
-  const auto      add = [&](FloatClass classification, bool sign, std::uint32_t significand,
+/** @brief 仅累加本步的 16 个完整乘积。 */
+PartialBits rounded_sum(std::span<const Product> products) {
+  constexpr unsigned g = 4;
+  SignedMagnitude    value;
+  bool               nan               = false;
+  bool               positive_inf      = false;
+  bool               negative_inf      = false;
+  bool               all_negative_zero = true;
+  const auto         add = [&](FloatClass classification, bool sign, std::uint32_t significand,
                        int exponent) {
     if (classification == FloatClass::nan)
       nan = true;
@@ -265,64 +180,72 @@ Fp32Bits exact_sum(std::span<const Product> products, Fp32Bits c) {
   for (const auto& product : products) {
     add(product.classification, product.sign, product.significand, product.exponent);
   }
-  const auto decoded = decode_fp32(c);
-  add(decoded.classification, decoded.sign, decoded.significand, decoded.exponent);
   if (nan || (positive_inf && negative_inf))
-    return canonical_nan;
+    return PartialBits(canonical_nan) << g;
   if (positive_inf || negative_inf)
-    return positive_infinity | (negative_inf ? sign_mask : 0);
-  return round_fp32(value, all_negative_zero);
+    return PartialBits(positive_infinity | (negative_inf ? sign_mask : 0)) << g;
+  return round_partial(value, g, all_negative_zero);
 }
 
-/** @brief 实现一个输出元素的点积，矩阵包装层仅额外提供追踪坐标。 */
-DotResult dot_impl(std::span<const Fp16Bits> a, std::span<const Fp16Bits> b, Fp32Bits c,
-                   DotConfig config, Coordinate coordinate) {
-  validate_width(config.dp_width);
-  if (a.empty() || a.size() > 64 || a.size() != b.size()) {
-    throw std::invalid_argument("点积输入必须等长，且长度为 1～64");
+// 仅处理 FP16 乘积及其部分和。最小非零值为 2^-48，故不需要扩展格式的非规格化通路。
+PartialBits round_partial(const SignedMagnitude& x, unsigned g, bool negative_zero) {
+  if (!g)
+    return round_fp32(x, negative_zero);
+  int top = x.magnitude.highest_bit();
+  if (top < 0)
+    return PartialBits(negative_zero ? sign_mask : 0) << g;
+  const unsigned frac = 23 + g;
+  if (top < 101)
+    throw std::invalid_argument("部分和低于 FP16 乘积范围");
+  auto shift = static_cast<unsigned>(top) - frac;
+  auto sig   = x.magnitude.shifted(shift);
+  if (x.magnitude.bit(shift - 1) && (x.magnitude.any_below(shift - 1) || (sig & 1)))
+    ++sig;
+  if (sig == (PartialBits{2} << frac)) {
+    sig >>= 1;
+    ++top;
   }
-  DotResult                result;
-  TraceBuilder             trace{config.trace ? &result.trace : nullptr, coordinate};
-  std::vector<std::size_t> a_ids(a.size()), b_ids(b.size());
-  for (std::size_t k = 0; k < a.size(); ++k) {
-    a_ids[k] = trace.decode(decode_fp16(a[k]), Stage::decode_a, k, k / config.dp_width);
-    b_ids[k] = trace.decode(decode_fp16(b[k]), Stage::decode_b, k, k / config.dp_width);
-  }
-  const auto           c_id = trace.decode(decode_fp32(c), Stage::decode_c);
-  std::vector<Product> products;
-  std::vector<Cell>    leaves;
-  products.reserve(a.size());
-  leaves.reserve(a.size());
-  for (std::size_t k = 0; k < a.size(); ++k) {
-    const auto product = multiply_fp16(a[k], b[k]);
-    products.push_back(product);
-    TraceNode node;
-    node.stage     = Stage::multiply;
-    node.operation = Operation::multiply;
-    node.k_index   = k;
-    node.group     = k / config.dp_width;
-    node.parents   = {a_ids[k], b_ids[k]};
-    node.inputs    = {{a[k], 16}, {b[k], 16}};
-    node.output    = {product.bits, 32};
-    node.product   = product;
-    leaves.push_back({true, product.bits, trace.append(std::move(node))});
-  }
-  std::vector<Cell> partials;
-  for (std::size_t start = 0; start < leaves.size(); start += config.dp_width) {
-    const auto        end = std::min(start + config.dp_width, leaves.size());
-    std::vector<Cell> group(leaves.begin() + static_cast<std::ptrdiff_t>(start),
-                            leaves.begin() + static_cast<std::ptrdiff_t>(end));
-    partials.push_back(reduce_cells(std::move(group), config.dp_width, trace, Stage::reduce_dp,
-                                    start / config.dp_width));
-  }
-  const auto partial_width = std::bit_ceil(partials.size());
-  const auto root = reduce_cells(std::move(partials), partial_width, trace, Stage::reduce_partials);
-  const auto final  = combine(root, {true, c, c_id}, trace, Stage::accumulate, std::nullopt, 0);
-  result.structural = final.bits;
-  result.exact      = exact_sum(products, c);
-  return result;
+  const auto sign = PartialBits(x.sign ? sign_mask : 0) << g;
+  if (top >= 277)
+    return sign | (PartialBits(positive_infinity) << g);
+  return sign | (PartialBits(top - 22) << frac) | (sig & ((PartialBits{1} << frac) - 1));
 }
 
+Fp32Bits combine_partial(PartialBits a, Fp32Bits b) {
+  constexpr unsigned ga = 4, gb = 0;
+  auto               left  = decode_fp32(static_cast<Fp32Bits>(a >> ga));
+  auto               right = decode_fp32(static_cast<Fp32Bits>(b >> gb));
+  if (left.classification == FloatClass::nan || right.classification == FloatClass::nan ||
+      left.classification == FloatClass::infinity || right.classification == FloatClass::infinity)
+    return add_fp32(left.bits, right.bits);
+  SignedMagnitude x;
+  auto            put = [&](const DecodedFloat& v, PartialBits bits, unsigned extra) {
+    if (!v.significand)
+      return;
+    if (v.exponent - static_cast<int>(extra) < -149)
+      throw std::invalid_argument("部分和指数越界");
+    auto sig = (PartialBits(v.significand) << extra) | (bits & ((PartialBits{1} << extra) - 1));
+    x.add(Magnitude::term(sig, v.exponent - static_cast<int>(extra)), v.sign);
+  };
+  put(left, a, ga);
+  put(right, b, gb);
+  return round_fp32(x, !left.significand && !right.significand && left.sign && right.sign);
+}
+}
+Fp32Bits finish_partial(PartialBits root, std::optional<Fp32Bits> c) {
+  // -0 是保留两个零符号的加法单位元。覆盖也要把扩展根舍入到 FP32。
+  return combine_partial(root, c.value_or(sign_mask));
+}
+
+PartialBits normalize_dp16(std::uint64_t low, std::uint32_t upper) {
+  constexpr unsigned width = 85, guard_bits = 4;
+  const auto         mask     = (1U << (width - 64)) - 1;
+  const bool         negative = (upper & (1U << (width - 65))) != 0;
+  const auto         high     = (negative ? 0U - upper - (low != 0) : upper) & mask;
+  SignedMagnitude    value;
+  value.add(Magnitude::term(negative ? 0 - low : low, -48), negative);
+  value.add(Magnitude::term(high, 16), negative);
+  return round_partial(value, guard_bits, false);
 }
 
 DecodedFloat decode_fp16(Fp16Bits bits) {
@@ -414,101 +337,40 @@ Fp32Bits add_fp32(Fp32Bits a, Fp32Bits b) {
                                right.classification == FloatClass::zero && right.sign);
 }
 
-Fp32Bits reduce_fp32(std::span<const Fp32Bits> values) {
-  if (values.empty() || values.size() > 64)
-    throw std::invalid_argument("归约长度必须为 1～64");
-  std::vector<Cell> cells;
-  for (const auto value : values)
-    cells.push_back({true, canonicalize(value), 0});
-  return reduce_cells(std::move(cells), std::bit_ceil(values.size()), {}, Stage::reduce_dp).bits;
+bool valid_fp16_operands(Shape shape, std::span<const Fp16Bits> a, std::span<const Fp16Bits> b,
+                         std::span<const Fp32Bits> c, AccumulatorMode mode) noexcept {
+  const auto [m, n, k] = shape;
+  // 先验证维度再求下标或字节数，避免 size_t 回绕。
+  if (!m || !n || m > 32 || n > 32 || m % 8 || n % 8 || !k || k % 16 ||
+      k > fp16_smem_bytes / 2 / (m + n))
+    return false;
+  return a.size() == m * k && b.size() == k * n &&
+         (mode == AccumulatorMode::overwrite
+              ? c.empty()
+              : mode == AccumulatorMode::accumulate && c.size() == m * n);
 }
 
-DotResult evaluate_dot(std::span<const Fp16Bits> a, std::span<const Fp16Bits> b, Fp32Bits c,
-                       DotConfig config) {
-  return dot_impl(a, b, c, config, {});
-}
-
-MmaResult evaluate_mma(std::span<const Fp16Bits> a, std::span<const Fp16Bits> b,
-                       std::span<const Fp32Bits> c, MmaConfig config) {
-  const auto [m, n, k] = config.shape;
-  validate_width(config.dp_width);
-  if (m == 0 || m > 16 || n == 0 || n > 8 || k == 0 || k > 64) {
-    throw std::invalid_argument("MMA 尺寸要求 1≤M≤16、1≤N≤8、1≤K≤64");
-  }
-  if (a.size() != m * k || b.size() != k * n || c.size() != m * n) {
-    throw std::invalid_argument("矩阵输入数量与 Shape 不匹配");
-  }
-  if (config.trace_element &&
-      (config.trace_element->row >= m || config.trace_element->column >= n)) {
-    throw std::invalid_argument("追踪坐标超出输出矩阵范围");
-  }
-  MmaResult result{config.shape, std::vector<Fp32Bits>(m * n), std::vector<Fp32Bits>(m * n), {}};
-  std::vector<Fp16Bits> column(k);
-  for (std::size_t row = 0; row < m; ++row) {
-    for (std::size_t col = 0; col < n; ++col) {
-      for (std::size_t index = 0; index < k; ++index)
-        column[index] = b[index * n + col];
-      const bool tracing = config.trace_element && config.trace_element->row == row &&
-                           config.trace_element->column == col;
-      auto dot                         = dot_impl(a.subspan(row * k, k), column, c[row * n + col],
-                                                  {config.dp_width, tracing}, {row, col});
-      result.exact[row * n + col]      = dot.exact;
-      result.structural[row * n + col] = dot.structural;
-      if (tracing)
-        result.trace = std::move(dot.trace);
+std::vector<Fp32Bits> evaluate_fp16(Shape shape, std::span<const Fp16Bits> a,
+                                    std::span<const Fp16Bits> b, std::span<const Fp32Bits> c,
+                                    AccumulatorMode mode) {
+  if (!valid_fp16_operands(shape, a, b, c, mode))
+    throw std::invalid_argument("非法 FP16 作业尺寸、输入长度或累加方式");
+  const auto [m, n, k] = shape;
+  std::vector<Fp32Bits> d(m * n);
+  // 直接遍历输出坐标，不共享周期模型的分块、地址生成或锁步控制。
+  for (std::size_t i = 0; i < m; ++i)
+    for (std::size_t j = 0; j < n; ++j) {
+      std::optional<Fp32Bits> acc;
+      if (mode == AccumulatorMode::accumulate)
+        acc = c[i * n + j];
+      for (std::size_t base = 0; base < k; base += 16) {
+        std::array<Product, 16> products;
+        for (std::size_t t = 0; t < 16; ++t)
+          products[t] = multiply_fp16(a[i * k + base + t], b[(base + t) * n + j]);
+        acc = finish_partial(rounded_sum(products), acc);
+      }
+      d[i * n + j] = *acc;
     }
-  }
-  return result;
+  return d;
 }
-
-const char* stage_name(Stage stage) {
-  switch (stage) {
-    case Stage::decode_a:
-      return "decode_a";
-    case Stage::decode_b:
-      return "decode_b";
-    case Stage::decode_c:
-      return "decode_c";
-    case Stage::multiply:
-      return "multiply";
-    case Stage::reduce_dp:
-      return "reduce_dp";
-    case Stage::reduce_partials:
-      return "reduce_partials";
-    case Stage::accumulate:
-      return "accumulate";
-  }
-  return "unknown";
-}
-
-const char* operation_name(Operation operation) {
-  switch (operation) {
-    case Operation::decode:
-      return "decode";
-    case Operation::multiply:
-      return "multiply";
-    case Operation::add:
-      return "add";
-    case Operation::forward:
-      return "forward";
-  }
-  return "unknown";
-}
-
-const char* class_name(FloatClass classification) {
-  switch (classification) {
-    case FloatClass::zero:
-      return "zero";
-    case FloatClass::subnormal:
-      return "subnormal";
-    case FloatClass::normal:
-      return "normal";
-    case FloatClass::infinity:
-      return "infinity";
-    case FloatClass::nan:
-      return "nan";
-  }
-  return "unknown";
-}
-
 }

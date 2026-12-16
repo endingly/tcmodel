@@ -1,0 +1,19 @@
+{
+  "sources": "5b4196a41c9464387da14ec990749f5c66cb09c53b48b69a4d451b6976a93c2e",
+  "script": "4bf468179456a8a4951b74ab9df860c2581ccb7bb590dd1ca25f2fde8f93870f",
+  "numeric_driver": "14fc6f6ee340ce8cb5172a16887129ead4cad74cceec3fc6f8525eeadd2f17f7",
+  "helpers": {
+    "4": "de475ac763194f83397f0bbb708ccae95b0e850f5c4c65a3167e22e9e6d0271b",
+    "4d": "a34b039daf50d71275995fd8ed21acf00a0abda038d633df4b579efceaa865d8"
+  },
+  "seed": 20261213,
+  "extra_seed": 20261214,
+  "samples_per_k": 128,
+  "reference": "https://github.com/sf-tensor/tcgen05/blob/master/tcgen05_model/MODEL.md",
+  "frozen": "https://github.com/sf-tensor/tcgen05/blob/master/tcgen05_model/validation.py",
+  "frozen_f16_seed": 103,
+  "frozen_words": [
+    "7fffffff",
+    "49776bba"
+  ]
+}

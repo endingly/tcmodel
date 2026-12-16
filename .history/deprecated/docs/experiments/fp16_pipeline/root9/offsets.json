@@ -1,0 +1,16 @@
+{
+  "cases": 684,
+  "confirmation_cases": 24,
+  "source_sha256": "c54ae3d3ee7f1f67b4f41c5e121f44c6cf86b23a06abff3c92c751f75f0f7026",
+  "binary_sha256": "a55320fba493c357869d2ffdb93a637a17f0fa5c2218c5546241875fc40e3fce",
+  "results_sha256": "962d867fefbb883902de5d42324d6ce3291c32d97be94c9e4bf61c4ffe916c78",
+  "confirmation_sha256": "ee888815b0fd9b62e55ff16a388bc162ab0d847c905e47fb7ca82c258b4fbaea",
+  "shape": [
+    16,
+    8,
+    16
+  ],
+  "clock_mhz": 1500,
+  "warmup": "n/2",
+  "tail": 64
+}

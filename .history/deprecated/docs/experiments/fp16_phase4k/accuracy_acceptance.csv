@@ -1,0 +1,10 @@
+dataset,mode,bit_match_margin,within_one_margin,p99_margin,passed
+bounded16,raw27_36,1580,116,5,True
+finite16,raw27_36,1602,90,2,True
+random_c16,raw27_36,1144,59,1,True
+bounded16,fixed32,275,-158,-4,False
+finite16,fixed32,777,38,1,True
+random_c16,fixed32,589,23,0,True
+bounded16,deferred36,1664,135,5,True
+finite16,deferred36,1756,99,2,True
+random_c16,deferred36,1238,70,1,True

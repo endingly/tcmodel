@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1860" height="1170" viewBox="0 0 1860 1170" role="img" aria-labelledby="title desc">
+<title id="title">原生 DP16  ·  一个输出坐标的 16 项点积</title><desc id="desc">单个 DP16 有五级弹性流水。S0 采样 16 对 FP16，S1 双行乘积，S2 局部 CPA 与细移，S3 与 S4 执行两段 CSA，输出两个带列权的 85 位补码行。最终进位传播与舍入在模块之外。</desc>
+<style>text{font-family:"Lato","Arial","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",sans-serif} .mono{font-family:"DejaVu Sans Mono",Consolas,"Noto Sans CJK SC","Microsoft YaHei",monospace}</style>
+<rect x="0" y="0" width="1860" height="1170" rx="0" fill="#f4f8fb" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1860" height="142" rx="0" fill="#132f43" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="10" height="142" rx="0" fill="#33ccaa" stroke="none" stroke-width="1.5"/>
+<text x="48" y="39" text-anchor="start" font-size="16.8" font-weight="700" fill="#89dfce" class="mono">TCMODEL    /    FP16     +     K16      /     CMODEL       01  /  02</text>
+<text x="46" y="106" text-anchor="start" font-size="44" font-weight="700" fill="#ffffff">原生 DP16  ·  一个输出坐标的 16 项点积</text>
+<text x="1812" y="58" text-anchor="end" font-size="27" font-weight="700" fill="#ffffff">5 拍握手延迟   /   II = 1</text>
+<text x="1812" y="101" text-anchor="end" font-size="20" font-weight="500" fill="#b8d6e4">16 个乘积 / 拍    ·    1.5 GHz 假设下为 48 GFLOP/s</text>
+<rect x="48" y="175" width="39" height="30" rx="6" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<text x="67.5" y="197" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff" class="mono">A</text>
+<text x="100" y="198" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">从 16 对输入到一个未舍入的点积</text>
+<text x="1812" y="198" text-anchor="end" font-size="20" font-weight="500" fill="#465f72">x2_r13  ·  每级一个弹性槽  ·  左至右为数据方向</text>
+<g id="stage-0">
+<rect x="48" y="230" width="332" height="413" rx="15" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<rect x="49" y="231" width="330" height="7" rx="3" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="67" y="257" width="54" height="34" rx="17" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<text x="94" y="280.8" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">S0</text>
+<text x="135" y="283" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">输入寄存</text>
+<text x="214" y="331" text-anchor="middle" font-size="22" font-weight="700" fill="#195bbb">16 对 FP16</text>
+<rect x="66" y="352" width="296" height="127" rx="10" fill="#e9f2fe" stroke="none" stroke-width="1.5"/>
+<text x="80" y="389" text-anchor="start" font-size="20" font-weight="700" fill="#195bbb">A</text>
+<rect x="107" y="371" width="11" height="24" rx="2" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="122" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="137" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="152" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="167" y="371" width="11" height="24" rx="2" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="182" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="197" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="212" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="227" y="371" width="11" height="24" rx="2" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="242" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="257" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="272" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="287" y="371" width="11" height="24" rx="2" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="302" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="317" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="332" y="371" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<text x="80" y="430" text-anchor="start" font-size="20" font-weight="700" fill="#195bbb">B</text>
+<rect x="107" y="412" width="11" height="24" rx="2" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="122" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="137" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="152" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="167" y="412" width="11" height="24" rx="2" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="182" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="197" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="212" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="227" y="412" width="11" height="24" rx="2" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="242" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="257" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="272" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="287" y="412" width="11" height="24" rx="2" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="302" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="317" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<rect x="332" y="412" width="11" height="24" rx="2" fill="#7fafeb" stroke="none" stroke-width="1.5"/>
+<text x="214" y="465" text-anchor="middle" font-size="16" font-weight="600" fill="#132f43" class="mono">A[i, 0..15]  ×  B[0..15, j]</text>
+<text x="214" y="519" text-anchor="middle" font-size="20" font-weight="500" fill="#29485d">512 位操作数 + 64 位副本</text>
+<text x="214" y="551" text-anchor="middle" font-size="20" font-weight="500" fill="#29485d">保留输出坐标对应的标签</text>
+<path d="M70 572h288" stroke="#cfdde6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="70" y="616" text-anchor="start" font-size="18" font-weight="500" fill="#557185">寄存预算</text>
+<text x="358" y="616" text-anchor="end" font-size="23" font-weight="700" fill="#195bbb" class="mono">576 bit</text>
+</g>
+<path d="M381 414L398 414" stroke="#195bbb" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(405,414) rotate(0) scale(1)" fill="#195bbb"/>
+<g id="stage-1">
+<rect x="406" y="230" width="332" height="413" rx="15" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<rect x="407" y="231" width="330" height="7" rx="3" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="425" y="257" width="54" height="34" rx="17" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<text x="452" y="280.8" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">S1</text>
+<text x="493" y="283" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">有效数乘法</text>
+<text x="572" y="331" text-anchor="middle" font-size="22" font-weight="700" fill="#195bbb">16 个 11 × 11 乘法器</text>
+<rect x="424" y="352" width="296" height="127" rx="10" fill="#e9f2fe" stroke="none" stroke-width="1.5"/>
+<rect x="441" y="438" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="441" y="431.3" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="441" y="424.6" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="441" y="417.9" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="441" y="411.2" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="441" y="404.5" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="441" y="397.8" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="441" y="391.1" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="441" y="384.4" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="441" y="377.7" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="441" y="371" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<text x="454" y="465" text-anchor="middle" font-size="16" font-weight="700" fill="#132f43">11</text>
+<rect x="488" y="438" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="488" y="431.3" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="488" y="424.6" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="488" y="417.9" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="488" y="411.2" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="488" y="404.5" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="488" y="397.8" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="488" y="391.1" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="488" y="384.4" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<text x="501" y="465" text-anchor="middle" font-size="16" font-weight="700" fill="#132f43">9</text>
+<rect x="535" y="438" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="535" y="431.3" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="535" y="424.6" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="535" y="417.9" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="535" y="411.2" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="535" y="404.5" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<text x="548" y="465" text-anchor="middle" font-size="16" font-weight="700" fill="#132f43">6</text>
+<rect x="582" y="438" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="582" y="431.3" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="582" y="424.6" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="582" y="417.9" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<text x="595" y="465" text-anchor="middle" font-size="16" font-weight="700" fill="#132f43">4</text>
+<rect x="629" y="438" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="629" y="431.3" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="629" y="424.6" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<text x="642" y="465" text-anchor="middle" font-size="16" font-weight="700" fill="#132f43">3</text>
+<rect x="676" y="438" width="26" height="4.5" rx="1" fill="#689cdf" stroke="none" stroke-width="1.5"/>
+<rect x="676" y="431.3" width="26" height="4.5" rx="1" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<text x="689" y="465" text-anchor="middle" font-size="16" font-weight="700" fill="#132f43">2</text>
+<text x="613" y="382" text-anchor="middle" font-size="17" font-weight="700" fill="#195bbb">列高逐层压缩</text>
+<text x="572" y="519" text-anchor="middle" font-size="20" font-weight="500" fill="#29485d">Dadda 树压缩普通部分积</text>
+<text x="572" y="551" text-anchor="middle" font-size="20" font-weight="500" fill="#29485d">移位码同时编码 NaN 和无穷</text>
+<path d="M428 572h288" stroke="#cfdde6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="428" y="616" text-anchor="start" font-size="18" font-weight="500" fill="#557185">寄存预算</text>
+<text x="716" y="616" text-anchor="end" font-size="23" font-weight="700" fill="#195bbb" class="mono">800 bit</text>
+</g>
+<path d="M739 414L756 414" stroke="#195bbb" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(763,414) rotate(0) scale(1)" fill="#195bbb"/>
+<g id="stage-2">
+<rect x="764" y="230" width="332" height="413" rx="15" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<rect x="765" y="231" width="330" height="7" rx="3" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<rect x="783" y="257" width="54" height="34" rx="17" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<text x="810" y="280.8" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">S2</text>
+<text x="851" y="283" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">局部合并与细移</text>
+<text x="930" y="331" text-anchor="middle" font-size="22" font-weight="700" fill="#195bbb">16 个局部 CPA</text>
+<rect x="782" y="352" width="296" height="127" rx="10" fill="#e9f2fe" stroke="none" stroke-width="1.5"/>
+<rect x="800" y="363" width="100" height="31" rx="15.5" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="850" y="384.28" text-anchor="middle" font-size="17" font-weight="700" fill="#195bbb">U · 21 位</text>
+<rect x="962" y="363" width="100" height="31" rx="15.5" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="1012" y="384.28" text-anchor="middle" font-size="17" font-weight="700" fill="#195bbb">V · 21 位</text>
+<path d="M850 394 v12 h162 v-12" stroke="#195bbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M930 407L930 420.54" stroke="#195bbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(930,426) rotate(90) scale(0.78)" fill="#195bbb"/>
+<rect x="818" y="426" width="224" height="40" rx="6" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<text x="930" y="453" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">U + V  →  22 位</text>
+<text x="930" y="519" text-anchor="middle" font-size="20" font-weight="500" fill="#29485d">22 位乘积左移 0～15 位</text>
+<text x="930" y="551" text-anchor="middle" font-size="20" font-weight="500" fill="#29485d">保留粗移、符号及分类标志</text>
+<path d="M786 572h288" stroke="#cfdde6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="786" y="616" text-anchor="start" font-size="18" font-weight="500" fill="#557185">寄存预算</text>
+<text x="1074" y="616" text-anchor="end" font-size="23" font-weight="700" fill="#195bbb" class="mono">908 bit</text>
+</g>
+<path d="M1097 414L1114 414" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1121,414) rotate(0) scale(1)" fill="#00786e"/>
+<g id="stage-3">
+<rect x="1122" y="230" width="332" height="413" rx="15" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<rect x="1123" y="231" width="330" height="7" rx="3" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1141" y="257" width="54" height="34" rx="17" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<text x="1168" y="280.8" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">S3</text>
+<text x="1209" y="283" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">对齐与第一段规约</text>
+<text x="1288" y="331" text-anchor="middle" font-size="22" font-weight="700" fill="#00786e">16 行乘积 + 1 行符号补偿</text>
+<rect x="1140" y="352" width="296" height="127" rx="10" fill="#dcf5ec" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="365" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="369.5" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="374" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="378.5" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="383" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="387.5" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="392" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="396.5" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="401" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="405.5" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="410" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="414.5" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="419" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="423.5" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="428" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="432.5" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1158" y="437" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<text x="1177" y="465" text-anchor="middle" font-size="19" font-weight="700" fill="#00786e">17</text>
+<path d="M1202 402L1219.96 402" stroke="#00786e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1225,402) rotate(0) scale(0.72)" fill="#00786e"/>
+<rect x="1232" y="376.25" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1232" y="380.75" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1232" y="385.25" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1232" y="389.75" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1232" y="394.25" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1232" y="398.75" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1232" y="403.25" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1232" y="407.75" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1232" y="412.25" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1232" y="416.75" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1232" y="421.25" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1232" y="425.75" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<text x="1251" y="465" text-anchor="middle" font-size="19" font-weight="700" fill="#00786e">12</text>
+<path d="M1276 402L1293.96 402" stroke="#00786e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1299,402) rotate(0) scale(0.72)" fill="#00786e"/>
+<rect x="1306" y="385.25" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1306" y="389.75" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1306" y="394.25" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1306" y="398.75" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1306" y="403.25" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1306" y="407.75" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1306" y="412.25" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1306" y="416.75" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<text x="1325" y="465" text-anchor="middle" font-size="19" font-weight="700" fill="#00786e">8</text>
+<path d="M1350 402L1367.96 402" stroke="#00786e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1373,402) rotate(0) scale(0.72)" fill="#00786e"/>
+<rect x="1380" y="389.75" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1380" y="394.25" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1380" y="398.75" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1380" y="403.25" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1380" y="407.75" width="38" height="3.06" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1380" y="412.25" width="38" height="3.06" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<text x="1399" y="465" text-anchor="middle" font-size="19" font-weight="700" fill="#00786e">6</text>
+<text x="1288" y="519" text-anchor="middle" font-size="20" font-weight="500" fill="#29485d">粗移 0 / 16 / 32 / 48 位</text>
+<text x="1288" y="551" text-anchor="middle" font-size="20" font-weight="500" fill="#29485d">负数按位取反，集中补入 +1</text>
+<path d="M1144 572h288" stroke="#cfdde6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1144" y="616" text-anchor="start" font-size="18" font-weight="500" fill="#557185">寄存预算</text>
+<text x="1432" y="616" text-anchor="end" font-size="23" font-weight="700" fill="#00786e" class="mono">492 bit</text>
+</g>
+<path d="M1455 414L1472 414" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1479,414) rotate(0) scale(1)" fill="#00786e"/>
+<g id="stage-4">
+<rect x="1480" y="230" width="332" height="413" rx="15" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<rect x="1481" y="231" width="330" height="7" rx="3" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1499" y="257" width="54" height="34" rx="17" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<text x="1526" y="280.8" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">S4</text>
+<text x="1567" y="283" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">第二段规约</text>
+<text x="1646" y="331" text-anchor="middle" font-size="22" font-weight="700" fill="#00786e">输出两个 85 位补码行</text>
+<rect x="1498" y="352" width="296" height="127" rx="10" fill="#dcf5ec" stroke="none" stroke-width="1.5"/>
+<rect x="1516" y="376" width="38" height="6.800000000000001" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1516" y="386" width="38" height="6.800000000000001" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1516" y="396" width="38" height="6.800000000000001" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1516" y="406" width="38" height="6.800000000000001" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1516" y="416" width="38" height="6.800000000000001" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1516" y="426" width="38" height="6.800000000000001" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<text x="1535" y="465" text-anchor="middle" font-size="19" font-weight="700" fill="#00786e">6</text>
+<path d="M1560 402L1577.96 402" stroke="#00786e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1583,402) rotate(0) scale(0.72)" fill="#00786e"/>
+<rect x="1590" y="386" width="38" height="6.800000000000001" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1590" y="396" width="38" height="6.800000000000001" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1590" y="406" width="38" height="6.800000000000001" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1590" y="416" width="38" height="6.800000000000001" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<text x="1609" y="465" text-anchor="middle" font-size="19" font-weight="700" fill="#00786e">4</text>
+<path d="M1634 402L1651.96 402" stroke="#00786e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1657,402) rotate(0) scale(0.72)" fill="#00786e"/>
+<rect x="1664" y="391" width="38" height="6.800000000000001" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1664" y="401" width="38" height="6.800000000000001" rx="1.2" fill="#419f90" stroke="none" stroke-width="1.5"/>
+<rect x="1664" y="411" width="38" height="6.800000000000001" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<text x="1683" y="465" text-anchor="middle" font-size="19" font-weight="700" fill="#00786e">3</text>
+<path d="M1708 402L1725.96 402" stroke="#00786e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1731,402) rotate(0) scale(0.72)" fill="#00786e"/>
+<rect x="1738" y="396" width="38" height="6.800000000000001" rx="1.2" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<rect x="1738" y="406" width="38" height="6.800000000000001" rx="1.2" fill="#a95806" stroke="none" stroke-width="1.5"/>
+<text x="1757" y="465" text-anchor="middle" font-size="19" font-weight="700" fill="#00786e">2</text>
+<text x="1646" y="519" text-anchor="middle" font-size="20" font-weight="500" fill="#29485d">Carry 已左移一位，含列权</text>
+<text x="1646" y="551" text-anchor="middle" font-size="20" font-weight="500" fill="#29485d">两行相加时无需再移位</text>
+<path d="M1502 572h288" stroke="#cfdde6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1502" y="616" text-anchor="start" font-size="18" font-weight="500" fill="#557185">寄存预算</text>
+<text x="1790" y="616" text-anchor="end" font-size="23" font-weight="700" fill="#00786e" class="mono">172 bit</text>
+</g>
+<g id="handshake">
+<path d="M1809 677L57 677" stroke="#6647ad" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="9 7"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(50,677) rotate(180) scale(1)" fill="#6647ad"/>
+<rect x="643" y="657" width="574" height="39" rx="3" fill="#f4f8fb" stroke="none" stroke-width="1.5"/>
+<text x="930" y="685" text-anchor="middle" font-size="20" font-weight="700" fill="#6647ad">ready 反向传递   ·   停顿时保留有效数据与标签</text>
+<text x="49" y="731" text-anchor="start" font-size="21" font-weight="500" fill="#465f72">无停顿时，边沿 t 接收输入，边沿 t + 5 可取走结果。填满后每拍输出一对 Sum / Carry。</text>
+<text x="1811" y="731" text-anchor="end" font-size="24" font-weight="700" fill="#132f43">合计 2,948 bit / DP16</text>
+</g>
+<rect x="48" y="771" width="803" height="269" rx="16" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<rect x="73" y="794" width="39" height="30" rx="6" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<text x="92.5" y="816" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff" class="mono">B</text>
+<text x="125" y="817" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">DP16 的输出边界</text>
+<rect x="74" y="847" width="201" height="48" rx="24" fill="#dcf5ec" stroke="none" stroke-width="1.5"/>
+<text x="174.5" y="878.48" text-anchor="middle" font-size="22" font-weight="700" fill="#00786e">Sum  ·  85 位</text>
+<text x="295" y="880" text-anchor="middle" font-size="24" font-weight="700" fill="#132f43">+</text>
+<rect x="316" y="847" width="218" height="48" rx="24" fill="#ffefd9" stroke="none" stroke-width="1.5"/>
+<text x="425" y="878.48" text-anchor="middle" font-size="22" font-weight="700" fill="#a95806">Carry  ·  85 位</text>
+<rect x="550" y="847" width="272" height="48" rx="24" fill="#efeafa" stroke="none" stroke-width="1.5"/>
+<text x="686" y="877.8" text-anchor="middle" font-size="20" font-weight="700" fill="#6647ad">另带 4 位分类标志</text>
+<text x="75" y="938" text-anchor="start" font-size="20" font-weight="500" fill="#29485d">有限数的单位为 2⁻⁴⁸。两行在 85 位内相加，再解释为有符号数。</text>
+<text x="75" y="975" text-anchor="start" font-size="20" font-weight="500" fill="#29485d">NaN、正无穷、负无穷、全负零四个标志由 S2 开始随数据传递。</text>
+<text x="75" y="1013" text-anchor="start" font-size="20" font-weight="700" fill="#00786e">16 项共同规约，中间没有 DP8 半组舍入。</text>
+<path d="M853 905L874 905" stroke="#00786e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(881,905) rotate(0) scale(1)" fill="#00786e"/>
+<rect x="882" y="771" width="930" height="269" rx="16" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<rect x="908" y="794" width="39" height="30" rx="6" fill="#a95806" stroke="none" stroke-width="1.5"/>
+<text x="927.5" y="816" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff" class="mono">C</text>
+<text x="960" y="817" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">DP16 外部的三拍最终化</text>
+<rect x="909" y="849" width="270" height="95" rx="10" fill="#ffefd9" stroke="none" stroke-width="1.5"/>
+<text x="1044" y="887" text-anchor="middle" font-size="23" font-weight="700" fill="#a95806">85 位 CPA</text>
+<text x="1044" y="921" text-anchor="middle" font-size="19" font-weight="500" fill="#465f72">合并两行</text>
+<path d="M1180 897L1203 897" stroke="#a95806" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1210,897) rotate(0) scale(1)" fill="#a95806"/>
+<rect x="1211" y="849" width="270" height="95" rx="10" fill="#ffefd9" stroke="none" stroke-width="1.5"/>
+<text x="1346" y="887" text-anchor="middle" font-size="23" font-weight="700" fill="#a95806">规格化</text>
+<text x="1346" y="921" text-anchor="middle" font-size="19" font-weight="500" fill="#465f72">保留 guard / sticky</text>
+<path d="M1482 897L1505 897" stroke="#a95806" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1512,897) rotate(0) scale(1)" fill="#a95806"/>
+<rect x="1513" y="849" width="270" height="95" rx="10" fill="#ffefd9" stroke="none" stroke-width="1.5"/>
+<text x="1648" y="887" text-anchor="middle" font-size="23" font-weight="700" fill="#a95806">RNE 舍入</text>
+<text x="1648" y="921" text-anchor="middle" font-size="19" font-weight="500" fill="#465f72">得到 36 位浮点根</text>
+<text x="909" y="986" text-anchor="start" font-size="21" font-weight="600" fill="#132f43">浮点根送入根表，等待读取 FP32 C。</text>
+<text x="909" y="1018" text-anchor="start" font-size="19" font-weight="500" fill="#465f72">后续 C 加法、D 写回及确认见图 02。</text>
+<path d="M48 1070H1812" stroke="#cfdde6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="48" y="1108" text-anchor="start" font-size="19" font-weight="700" fill="#132f43">位宽口径</text>
+<text x="163" y="1108" text-anchor="start" font-size="19" font-weight="500" fill="#465f72">图中寄存预算沿用阶段 Q 的副本与常量裁剪估计。S4 逻辑输出为 174 位，预算为 168 位数据加 4 位标志。</text>
+<text x="48" y="1144" text-anchor="start" font-size="19" font-weight="700" fill="#132f43">参考实现</text>
+<text x="163" y="1144" text-anchor="start" font-size="17" font-weight="500" fill="#465f72" class="mono">model/cmodel/src/dp_dual_row.cpp     ·     dp_k16.cpp     ·     dp_pipeline.cpp     ·     deferred_cpa.hpp</text>
+</svg>

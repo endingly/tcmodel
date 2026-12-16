@@ -1,0 +1,240 @@
+<svg viewBox="0 0 1120 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+<title id="title">FP16 K16 · SW32 · 2 × 512 bit</title>
+<desc id="desc">Dual issue throughput by N for 64 legal shapes. A single dependent chain with a small N loses more cycles to step boundaries.</desc>
+<rect width="1120" height="430" fill="#fafbfc"/><g font-family="Arial, sans-serif" fill="#132640" font-size="14">
+<text x="35" y="36" font-size="22" font-weight="bold">FP16 K16   /   SW32   /   2 × 512 bit</text>
+<text x="35" y="61" fill="#51687a">Two pipelines, GFLOP/s  ·  1.5 GHz  ·  1R1W  ·  4 instructions per side after warm-up</text>
+<path d="M685,36h26" stroke="#007466" stroke-width="3"/><text x="718" y="41">Independent</text>
+<path d="M825,36h26" stroke="#1767bd" stroke-width="3"/><text x="858" y="41">2 steps</text>
+<path d="M965,36h26" stroke="#be531a" stroke-width="3"/><text x="998" y="41">4 steps</text>
+<text x="80" y="105" font-size="19" font-weight="bold">M = 64</text>
+<path d="M80,128.0h455" stroke="#d4dfe8"/><text text-anchor="end" x="70" y="133.0">768</text>
+<path d="M80,178.5h455" stroke="#d4dfe8"/><text text-anchor="end" x="70" y="183.5">700</text>
+<path d="M80,252.7h455" stroke="#d4dfe8"/><text text-anchor="end" x="70" y="257.7">600</text>
+<path d="M80,326.9h455" stroke="#d4dfe8"/><text text-anchor="end" x="70" y="331.9">500</text>
+<path d="M80,364.0h455" stroke="#d4dfe8"/><text text-anchor="end" x="70" y="369.0">450</text>
+<text text-anchor="middle" x="80.0" y="388">8</text>
+<text text-anchor="middle" x="124.0" y="388">32</text>
+<text text-anchor="middle" x="182.7" y="388">64</text>
+<text text-anchor="middle" x="241.5" y="388">96</text>
+<text text-anchor="middle" x="300.2" y="388">128</text>
+<text text-anchor="middle" x="358.9" y="388">160</text>
+<text text-anchor="middle" x="417.6" y="388">192</text>
+<text text-anchor="middle" x="476.3" y="388">224</text>
+<text text-anchor="middle" x="535.0" y="388">256</text>
+<text text-anchor="middle" x="308" y="415">N</text>
+<polyline points="80.0,128.0 94.7,128.0 109.4,128.0 124.0,128.0 138.7,128.0 153.4,128.0 168.1,128.0 182.7,128.0 197.4,128.0 212.1,128.0 226.8,128.0 241.5,128.0 256.1,128.0 270.8,128.0 285.5,128.0 300.2,128.0 314.8,128.0 329.5,128.0 344.2,128.0 358.9,128.0 373.5,128.0 388.2,128.0 402.9,128.0 417.6,128.0 432.3,128.0 446.9,128.0 461.6,128.0 476.3,128.0 491.0,128.0 505.6,128.0 520.3,128.0 535.0,128.0" fill="none" stroke="#007466" stroke-width="2.5"/>
+<circle cx="80.0" cy="128.0" r="3" fill="#007466"><title>M64N8 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="94.7" cy="128.0" r="3" fill="#007466"><title>M64N16 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="109.4" cy="128.0" r="3" fill="#007466"><title>M64N24 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="124.0" cy="128.0" r="3" fill="#007466"><title>M64N32 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="138.7" cy="128.0" r="3" fill="#007466"><title>M64N40 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="153.4" cy="128.0" r="3" fill="#007466"><title>M64N48 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="168.1" cy="128.0" r="3" fill="#007466"><title>M64N56 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="182.7" cy="128.0" r="3" fill="#007466"><title>M64N64 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="197.4" cy="128.0" r="3" fill="#007466"><title>M64N72 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="212.1" cy="128.0" r="3" fill="#007466"><title>M64N80 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="226.8" cy="128.0" r="3" fill="#007466"><title>M64N88 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="241.5" cy="128.0" r="3" fill="#007466"><title>M64N96 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="256.1" cy="128.0" r="3" fill="#007466"><title>M64N104 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="270.8" cy="128.0" r="3" fill="#007466"><title>M64N112 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="285.5" cy="128.0" r="3" fill="#007466"><title>M64N120 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="300.2" cy="128.0" r="3" fill="#007466"><title>M64N128 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="314.8" cy="128.0" r="3" fill="#007466"><title>M64N136 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="329.5" cy="128.0" r="3" fill="#007466"><title>M64N144 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="344.2" cy="128.0" r="3" fill="#007466"><title>M64N152 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="358.9" cy="128.0" r="3" fill="#007466"><title>M64N160 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="373.5" cy="128.0" r="3" fill="#007466"><title>M64N168 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="388.2" cy="128.0" r="3" fill="#007466"><title>M64N176 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="402.9" cy="128.0" r="3" fill="#007466"><title>M64N184 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="417.6" cy="128.0" r="3" fill="#007466"><title>M64N192 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="432.3" cy="128.0" r="3" fill="#007466"><title>M64N200 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="446.9" cy="128.0" r="3" fill="#007466"><title>M64N208 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="461.6" cy="128.0" r="3" fill="#007466"><title>M64N216 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="476.3" cy="128.0" r="3" fill="#007466"><title>M64N224 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="491.0" cy="128.0" r="3" fill="#007466"><title>M64N232 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="505.6" cy="128.0" r="3" fill="#007466"><title>M64N240 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="520.3" cy="128.0" r="3" fill="#007466"><title>M64N248 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="535.0" cy="128.0" r="3" fill="#007466"><title>M64N256 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<polyline points="80.0,314.0 94.7,239.1 109.4,207.2 124.0,189.6 138.7,178.3 153.4,170.6 168.1,164.9 182.7,160.5 197.4,157.1 212.1,154.3 226.8,152.0 241.5,150.1 256.1,148.5 270.8,147.1 285.5,145.8 300.2,144.7 314.8,143.8 329.5,142.9 344.2,142.2 358.9,141.5 373.5,140.8 388.2,140.3 402.9,139.8 417.6,139.3 432.3,138.8 446.9,138.4 461.6,138.0 476.3,137.7 491.0,137.4 505.6,137.1 520.3,136.8 535.0,136.5" fill="none" stroke="#1767bd" stroke-width="2.5"/>
+<circle cx="80.0" cy="314.0" r="3" fill="#1767bd"><title>M64N8 · 2 × K16 · 517.39 GFLOP/s</title></circle>
+<circle cx="94.7" cy="239.1" r="3" fill="#1767bd"><title>M64N16 · 2 × K16 · 618.26 GFLOP/s</title></circle>
+<circle cx="109.4" cy="207.2" r="3" fill="#1767bd"><title>M64N24 · 2 × K16 · 661.24 GFLOP/s</title></circle>
+<circle cx="124.0" cy="189.6" r="3" fill="#1767bd"><title>M64N32 · 2 × K16 · 685.05 GFLOP/s</title></circle>
+<circle cx="138.7" cy="178.3" r="3" fill="#1767bd"><title>M64N40 · 2 × K16 · 700.17 GFLOP/s</title></circle>
+<circle cx="153.4" cy="170.6" r="3" fill="#1767bd"><title>M64N48 · 2 × K16 · 710.63 GFLOP/s</title></circle>
+<circle cx="168.1" cy="164.9" r="3" fill="#1767bd"><title>M64N56 · 2 × K16 · 718.30 GFLOP/s</title></circle>
+<circle cx="182.7" cy="160.5" r="3" fill="#1767bd"><title>M64N64 · 2 × K16 · 724.15 GFLOP/s</title></circle>
+<circle cx="197.4" cy="157.1" r="3" fill="#1767bd"><title>M64N72 · 2 × K16 · 728.78 GFLOP/s</title></circle>
+<circle cx="212.1" cy="154.3" r="3" fill="#1767bd"><title>M64N80 · 2 × K16 · 732.52 GFLOP/s</title></circle>
+<circle cx="226.8" cy="152.0" r="3" fill="#1767bd"><title>M64N88 · 2 × K16 · 735.61 GFLOP/s</title></circle>
+<circle cx="241.5" cy="150.1" r="3" fill="#1767bd"><title>M64N96 · 2 × K16 · 738.20 GFLOP/s</title></circle>
+<circle cx="256.1" cy="148.5" r="3" fill="#1767bd"><title>M64N104 · 2 × K16 · 740.41 GFLOP/s</title></circle>
+<circle cx="270.8" cy="147.1" r="3" fill="#1767bd"><title>M64N112 · 2 × K16 · 742.32 GFLOP/s</title></circle>
+<circle cx="285.5" cy="145.8" r="3" fill="#1767bd"><title>M64N120 · 2 × K16 · 743.98 GFLOP/s</title></circle>
+<circle cx="300.2" cy="144.7" r="3" fill="#1767bd"><title>M64N128 · 2 × K16 · 745.43 GFLOP/s</title></circle>
+<circle cx="314.8" cy="143.8" r="3" fill="#1767bd"><title>M64N136 · 2 × K16 · 746.72 GFLOP/s</title></circle>
+<circle cx="329.5" cy="142.9" r="3" fill="#1767bd"><title>M64N144 · 2 × K16 · 747.87 GFLOP/s</title></circle>
+<circle cx="344.2" cy="142.2" r="3" fill="#1767bd"><title>M64N152 · 2 × K16 · 748.91 GFLOP/s</title></circle>
+<circle cx="358.9" cy="141.5" r="3" fill="#1767bd"><title>M64N160 · 2 × K16 · 749.84 GFLOP/s</title></circle>
+<circle cx="373.5" cy="140.8" r="3" fill="#1767bd"><title>M64N168 · 2 × K16 · 750.69 GFLOP/s</title></circle>
+<circle cx="388.2" cy="140.3" r="3" fill="#1767bd"><title>M64N176 · 2 × K16 · 751.46 GFLOP/s</title></circle>
+<circle cx="402.9" cy="139.8" r="3" fill="#1767bd"><title>M64N184 · 2 × K16 · 752.16 GFLOP/s</title></circle>
+<circle cx="417.6" cy="139.3" r="3" fill="#1767bd"><title>M64N192 · 2 × K16 · 752.81 GFLOP/s</title></circle>
+<circle cx="432.3" cy="138.8" r="3" fill="#1767bd"><title>M64N200 · 2 × K16 · 753.40 GFLOP/s</title></circle>
+<circle cx="446.9" cy="138.4" r="3" fill="#1767bd"><title>M64N208 · 2 × K16 · 753.95 GFLOP/s</title></circle>
+<circle cx="461.6" cy="138.0" r="3" fill="#1767bd"><title>M64N216 · 2 × K16 · 754.47 GFLOP/s</title></circle>
+<circle cx="476.3" cy="137.7" r="3" fill="#1767bd"><title>M64N224 · 2 × K16 · 754.94 GFLOP/s</title></circle>
+<circle cx="491.0" cy="137.4" r="3" fill="#1767bd"><title>M64N232 · 2 × K16 · 755.38 GFLOP/s</title></circle>
+<circle cx="505.6" cy="137.1" r="3" fill="#1767bd"><title>M64N240 · 2 × K16 · 755.80 GFLOP/s</title></circle>
+<circle cx="520.3" cy="136.8" r="3" fill="#1767bd"><title>M64N248 · 2 × K16 · 756.18 GFLOP/s</title></circle>
+<circle cx="535.0" cy="136.5" r="3" fill="#1767bd"><title>M64N256 · 2 × K16 · 756.55 GFLOP/s</title></circle>
+<polyline points="80.0,352.2 94.7,279.9 109.4,239.1 124.0,215.6 138.7,200.3 153.4,189.6 168.1,181.6 182.7,175.4 197.4,170.6 212.1,166.6 226.8,163.3 241.5,160.5 256.1,158.2 270.8,156.1 285.5,154.3 300.2,152.8 314.8,151.4 329.5,150.1 344.2,149.0 358.9,148.0 373.5,147.1 388.2,146.2 402.9,145.5 417.6,144.7 432.3,144.1 446.9,143.5 461.6,142.9 476.3,142.4 491.0,141.9 505.6,141.5 520.3,141.1 535.0,140.7" fill="none" stroke="#be531a" stroke-width="2.5"/>
+<circle cx="80.0" cy="352.2" r="3" fill="#be531a"><title>M64N8 · 4 × K16 · 465.90 GFLOP/s</title></circle>
+<circle cx="94.7" cy="279.9" r="3" fill="#be531a"><title>M64N16 · 4 × K16 · 563.35 GFLOP/s</title></circle>
+<circle cx="109.4" cy="239.1" r="3" fill="#be531a"><title>M64N24 · 4 × K16 · 618.26 GFLOP/s</title></circle>
+<circle cx="124.0" cy="215.6" r="3" fill="#be531a"><title>M64N32 · 4 × K16 · 649.94 GFLOP/s</title></circle>
+<circle cx="138.7" cy="200.3" r="3" fill="#be531a"><title>M64N40 · 4 × K16 · 670.56 GFLOP/s</title></circle>
+<circle cx="153.4" cy="189.6" r="3" fill="#be531a"><title>M64N48 · 4 × K16 · 685.05 GFLOP/s</title></circle>
+<circle cx="168.1" cy="181.6" r="3" fill="#be531a"><title>M64N56 · 4 × K16 · 695.78 GFLOP/s</title></circle>
+<circle cx="182.7" cy="175.4" r="3" fill="#be531a"><title>M64N64 · 4 × K16 · 704.06 GFLOP/s</title></circle>
+<circle cx="197.4" cy="170.6" r="3" fill="#be531a"><title>M64N72 · 4 × K16 · 710.63 GFLOP/s</title></circle>
+<circle cx="212.1" cy="166.6" r="3" fill="#be531a"><title>M64N80 · 4 × K16 · 715.98 GFLOP/s</title></circle>
+<circle cx="226.8" cy="163.3" r="3" fill="#be531a"><title>M64N88 · 4 × K16 · 720.42 GFLOP/s</title></circle>
+<circle cx="241.5" cy="160.5" r="3" fill="#be531a"><title>M64N96 · 4 × K16 · 724.15 GFLOP/s</title></circle>
+<circle cx="256.1" cy="158.2" r="3" fill="#be531a"><title>M64N104 · 4 × K16 · 727.35 GFLOP/s</title></circle>
+<circle cx="270.8" cy="156.1" r="3" fill="#be531a"><title>M64N112 · 4 × K16 · 730.11 GFLOP/s</title></circle>
+<circle cx="285.5" cy="154.3" r="3" fill="#be531a"><title>M64N120 · 4 × K16 · 732.52 GFLOP/s</title></circle>
+<circle cx="300.2" cy="152.8" r="3" fill="#be531a"><title>M64N128 · 4 × K16 · 734.64 GFLOP/s</title></circle>
+<circle cx="314.8" cy="151.4" r="3" fill="#be531a"><title>M64N136 · 4 × K16 · 736.52 GFLOP/s</title></circle>
+<circle cx="329.5" cy="150.1" r="3" fill="#be531a"><title>M64N144 · 4 × K16 · 738.20 GFLOP/s</title></circle>
+<circle cx="344.2" cy="149.0" r="3" fill="#be531a"><title>M64N152 · 4 × K16 · 739.71 GFLOP/s</title></circle>
+<circle cx="358.9" cy="148.0" r="3" fill="#be531a"><title>M64N160 · 4 × K16 · 741.08 GFLOP/s</title></circle>
+<circle cx="373.5" cy="147.1" r="3" fill="#be531a"><title>M64N168 · 4 × K16 · 742.32 GFLOP/s</title></circle>
+<circle cx="388.2" cy="146.2" r="3" fill="#be531a"><title>M64N176 · 4 × K16 · 743.45 GFLOP/s</title></circle>
+<circle cx="402.9" cy="145.5" r="3" fill="#be531a"><title>M64N184 · 4 × K16 · 744.48 GFLOP/s</title></circle>
+<circle cx="417.6" cy="144.7" r="3" fill="#be531a"><title>M64N192 · 4 × K16 · 745.43 GFLOP/s</title></circle>
+<circle cx="432.3" cy="144.1" r="3" fill="#be531a"><title>M64N200 · 4 × K16 · 746.31 GFLOP/s</title></circle>
+<circle cx="446.9" cy="143.5" r="3" fill="#be531a"><title>M64N208 · 4 × K16 · 747.12 GFLOP/s</title></circle>
+<circle cx="461.6" cy="142.9" r="3" fill="#be531a"><title>M64N216 · 4 × K16 · 747.87 GFLOP/s</title></circle>
+<circle cx="476.3" cy="142.4" r="3" fill="#be531a"><title>M64N224 · 4 × K16 · 748.58 GFLOP/s</title></circle>
+<circle cx="491.0" cy="141.9" r="3" fill="#be531a"><title>M64N232 · 4 × K16 · 749.23 GFLOP/s</title></circle>
+<circle cx="505.6" cy="141.5" r="3" fill="#be531a"><title>M64N240 · 4 × K16 · 749.84 GFLOP/s</title></circle>
+<circle cx="520.3" cy="141.1" r="3" fill="#be531a"><title>M64N248 · 4 × K16 · 750.41 GFLOP/s</title></circle>
+<circle cx="535.0" cy="140.7" r="3" fill="#be531a"><title>M64N256 · 4 × K16 · 750.95 GFLOP/s</title></circle>
+<text x="620" y="105" font-size="19" font-weight="bold">M = 128</text>
+<path d="M620,128.0h455" stroke="#d4dfe8"/><text text-anchor="end" x="610" y="133.0">768</text>
+<path d="M620,178.5h455" stroke="#d4dfe8"/><text text-anchor="end" x="610" y="183.5">700</text>
+<path d="M620,252.7h455" stroke="#d4dfe8"/><text text-anchor="end" x="610" y="257.7">600</text>
+<path d="M620,326.9h455" stroke="#d4dfe8"/><text text-anchor="end" x="610" y="331.9">500</text>
+<path d="M620,364.0h455" stroke="#d4dfe8"/><text text-anchor="end" x="610" y="369.0">450</text>
+<text text-anchor="middle" x="620.0" y="388">8</text>
+<text text-anchor="middle" x="664.0" y="388">32</text>
+<text text-anchor="middle" x="722.7" y="388">64</text>
+<text text-anchor="middle" x="781.5" y="388">96</text>
+<text text-anchor="middle" x="840.2" y="388">128</text>
+<text text-anchor="middle" x="898.9" y="388">160</text>
+<text text-anchor="middle" x="957.6" y="388">192</text>
+<text text-anchor="middle" x="1016.3" y="388">224</text>
+<text text-anchor="middle" x="1075.0" y="388">256</text>
+<text text-anchor="middle" x="848" y="415">N</text>
+<polyline points="620.0,128.0 634.7,128.0 649.4,128.0 664.0,128.0 678.7,128.0 693.4,128.0 708.1,128.0 722.7,128.0 737.4,128.0 752.1,128.0 766.8,128.0 781.5,128.0 796.1,128.0 810.8,128.0 825.5,128.0 840.2,128.0 854.8,144.0 869.5,143.2 884.2,142.4 898.9,141.7 913.5,141.1 928.2,140.5 942.9,139.9 957.6,139.5 972.3,139.0 986.9,138.6 1001.6,138.2 1016.3,137.8 1031.0,137.5 1045.6,137.2 1060.3,136.9 1075.0,132.4" fill="none" stroke="#007466" stroke-width="2.5"/>
+<circle cx="620.0" cy="128.0" r="3" fill="#007466"><title>M128N8 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="634.7" cy="128.0" r="3" fill="#007466"><title>M128N16 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="649.4" cy="128.0" r="3" fill="#007466"><title>M128N24 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="664.0" cy="128.0" r="3" fill="#007466"><title>M128N32 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="678.7" cy="128.0" r="3" fill="#007466"><title>M128N40 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="693.4" cy="128.0" r="3" fill="#007466"><title>M128N48 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="708.1" cy="128.0" r="3" fill="#007466"><title>M128N56 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="722.7" cy="128.0" r="3" fill="#007466"><title>M128N64 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="737.4" cy="128.0" r="3" fill="#007466"><title>M128N72 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="752.1" cy="128.0" r="3" fill="#007466"><title>M128N80 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="766.8" cy="128.0" r="3" fill="#007466"><title>M128N88 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="781.5" cy="128.0" r="3" fill="#007466"><title>M128N96 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="796.1" cy="128.0" r="3" fill="#007466"><title>M128N104 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="810.8" cy="128.0" r="3" fill="#007466"><title>M128N112 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="825.5" cy="128.0" r="3" fill="#007466"><title>M128N120 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="840.2" cy="128.0" r="3" fill="#007466"><title>M128N128 · 1 × K16 · 768.00 GFLOP/s</title></circle>
+<circle cx="854.8" cy="144.0" r="3" fill="#007466"><title>M128N136 · 1 × K16 · 746.39 GFLOP/s</title></circle>
+<circle cx="869.5" cy="143.2" r="3" fill="#007466"><title>M128N144 · 1 × K16 · 747.56 GFLOP/s</title></circle>
+<circle cx="884.2" cy="142.4" r="3" fill="#007466"><title>M128N152 · 1 × K16 · 748.61 GFLOP/s</title></circle>
+<circle cx="898.9" cy="141.7" r="3" fill="#007466"><title>M128N160 · 1 × K16 · 749.55 GFLOP/s</title></circle>
+<circle cx="913.5" cy="141.1" r="3" fill="#007466"><title>M128N168 · 1 × K16 · 750.41 GFLOP/s</title></circle>
+<circle cx="928.2" cy="140.5" r="3" fill="#007466"><title>M128N176 · 1 × K16 · 751.19 GFLOP/s</title></circle>
+<circle cx="942.9" cy="139.9" r="3" fill="#007466"><title>M128N184 · 1 × K16 · 751.91 GFLOP/s</title></circle>
+<circle cx="957.6" cy="139.5" r="3" fill="#007466"><title>M128N192 · 1 × K16 · 752.57 GFLOP/s</title></circle>
+<circle cx="972.3" cy="139.0" r="3" fill="#007466"><title>M128N200 · 1 × K16 · 753.17 GFLOP/s</title></circle>
+<circle cx="986.9" cy="138.6" r="3" fill="#007466"><title>M128N208 · 1 × K16 · 753.73 GFLOP/s</title></circle>
+<circle cx="1001.6" cy="138.2" r="3" fill="#007466"><title>M128N216 · 1 × K16 · 754.25 GFLOP/s</title></circle>
+<circle cx="1016.3" cy="137.8" r="3" fill="#007466"><title>M128N224 · 1 × K16 · 754.73 GFLOP/s</title></circle>
+<circle cx="1031.0" cy="137.5" r="3" fill="#007466"><title>M128N232 · 1 × K16 · 755.18 GFLOP/s</title></circle>
+<circle cx="1045.6" cy="137.2" r="3" fill="#007466"><title>M128N240 · 1 × K16 · 755.60 GFLOP/s</title></circle>
+<circle cx="1060.3" cy="136.9" r="3" fill="#007466"><title>M128N248 · 1 × K16 · 756.00 GFLOP/s</title></circle>
+<circle cx="1075.0" cy="132.4" r="3" fill="#007466"><title>M128N256 · 1 × K16 · 762.05 GFLOP/s</title></circle>
+<polyline points="620.0,240.5 634.7,190.4 649.4,171.2 664.0,161.0 678.7,154.7 693.4,150.5 708.1,147.4 722.7,145.0 737.4,143.2 752.1,141.7 766.8,140.5 781.5,139.5 796.1,138.6 810.8,137.8 825.5,137.2 840.2,136.6 854.8,144.0 869.5,143.2 884.2,142.4 898.9,141.7 913.5,141.1 928.2,140.5 942.9,139.9 957.6,139.5 972.3,139.0 986.9,138.6 1001.6,138.2 1016.3,137.8 1031.0,137.5 1045.6,137.2 1060.3,136.9 1075.0,130.2" fill="none" stroke="#1767bd" stroke-width="2.5"/>
+<circle cx="620.0" cy="240.5" r="3" fill="#1767bd"><title>M128N8 · 2 × K16 · 616.33 GFLOP/s</title></circle>
+<circle cx="634.7" cy="190.4" r="3" fill="#1767bd"><title>M128N16 · 2 × K16 · 683.85 GFLOP/s</title></circle>
+<circle cx="649.4" cy="171.2" r="3" fill="#1767bd"><title>M128N24 · 2 × K16 · 709.78 GFLOP/s</title></circle>
+<circle cx="664.0" cy="161.0" r="3" fill="#1767bd"><title>M128N32 · 2 × K16 · 723.49 GFLOP/s</title></circle>
+<circle cx="678.7" cy="154.7" r="3" fill="#1767bd"><title>M128N40 · 2 × K16 · 731.97 GFLOP/s</title></circle>
+<circle cx="693.4" cy="150.5" r="3" fill="#1767bd"><title>M128N48 · 2 × K16 · 737.74 GFLOP/s</title></circle>
+<circle cx="708.1" cy="147.4" r="3" fill="#1767bd"><title>M128N56 · 2 × K16 · 741.92 GFLOP/s</title></circle>
+<circle cx="722.7" cy="145.0" r="3" fill="#1767bd"><title>M128N64 · 2 × K16 · 745.08 GFLOP/s</title></circle>
+<circle cx="737.4" cy="143.2" r="3" fill="#1767bd"><title>M128N72 · 2 × K16 · 747.56 GFLOP/s</title></circle>
+<circle cx="752.1" cy="141.7" r="3" fill="#1767bd"><title>M128N80 · 2 × K16 · 749.55 GFLOP/s</title></circle>
+<circle cx="766.8" cy="140.5" r="3" fill="#1767bd"><title>M128N88 · 2 × K16 · 751.19 GFLOP/s</title></circle>
+<circle cx="781.5" cy="139.5" r="3" fill="#1767bd"><title>M128N96 · 2 × K16 · 752.57 GFLOP/s</title></circle>
+<circle cx="796.1" cy="138.6" r="3" fill="#1767bd"><title>M128N104 · 2 × K16 · 753.73 GFLOP/s</title></circle>
+<circle cx="810.8" cy="137.8" r="3" fill="#1767bd"><title>M128N112 · 2 × K16 · 754.73 GFLOP/s</title></circle>
+<circle cx="825.5" cy="137.2" r="3" fill="#1767bd"><title>M128N120 · 2 × K16 · 755.60 GFLOP/s</title></circle>
+<circle cx="840.2" cy="136.6" r="3" fill="#1767bd"><title>M128N128 · 2 × K16 · 756.37 GFLOP/s</title></circle>
+<circle cx="854.8" cy="144.0" r="3" fill="#1767bd"><title>M128N136 · 2 × K16 · 746.39 GFLOP/s</title></circle>
+<circle cx="869.5" cy="143.2" r="3" fill="#1767bd"><title>M128N144 · 2 × K16 · 747.56 GFLOP/s</title></circle>
+<circle cx="884.2" cy="142.4" r="3" fill="#1767bd"><title>M128N152 · 2 × K16 · 748.61 GFLOP/s</title></circle>
+<circle cx="898.9" cy="141.7" r="3" fill="#1767bd"><title>M128N160 · 2 × K16 · 749.55 GFLOP/s</title></circle>
+<circle cx="913.5" cy="141.1" r="3" fill="#1767bd"><title>M128N168 · 2 × K16 · 750.41 GFLOP/s</title></circle>
+<circle cx="928.2" cy="140.5" r="3" fill="#1767bd"><title>M128N176 · 2 × K16 · 751.19 GFLOP/s</title></circle>
+<circle cx="942.9" cy="139.9" r="3" fill="#1767bd"><title>M128N184 · 2 × K16 · 751.91 GFLOP/s</title></circle>
+<circle cx="957.6" cy="139.5" r="3" fill="#1767bd"><title>M128N192 · 2 × K16 · 752.57 GFLOP/s</title></circle>
+<circle cx="972.3" cy="139.0" r="3" fill="#1767bd"><title>M128N200 · 2 × K16 · 753.17 GFLOP/s</title></circle>
+<circle cx="986.9" cy="138.6" r="3" fill="#1767bd"><title>M128N208 · 2 × K16 · 753.73 GFLOP/s</title></circle>
+<circle cx="1001.6" cy="138.2" r="3" fill="#1767bd"><title>M128N216 · 2 × K16 · 754.25 GFLOP/s</title></circle>
+<circle cx="1016.3" cy="137.8" r="3" fill="#1767bd"><title>M128N224 · 2 × K16 · 754.73 GFLOP/s</title></circle>
+<circle cx="1031.0" cy="137.5" r="3" fill="#1767bd"><title>M128N232 · 2 × K16 · 755.18 GFLOP/s</title></circle>
+<circle cx="1045.6" cy="137.2" r="3" fill="#1767bd"><title>M128N240 · 2 × K16 · 755.60 GFLOP/s</title></circle>
+<circle cx="1060.3" cy="136.9" r="3" fill="#1767bd"><title>M128N248 · 2 × K16 · 756.00 GFLOP/s</title></circle>
+<circle cx="1075.0" cy="130.2" r="3" fill="#1767bd"><title>M128N256 · 2 × K16 · 765.01 GFLOP/s</title></circle>
+<polyline points="620.0,281.6 634.7,216.8 649.4,190.4 664.0,176.1 678.7,167.2 693.4,161.0 708.1,156.5 722.7,153.1 737.4,150.5 752.1,148.3 766.8,146.5 781.5,145.0 796.1,143.7 810.8,142.6 825.5,141.7 840.2,140.9 854.8,144.0 869.5,143.2 884.2,142.4 898.9,141.7 913.5,141.1 928.2,140.5 942.9,139.9 957.6,139.5 972.3,139.0 986.9,138.6 1001.6,138.2 1016.3,137.8 1031.0,137.5 1045.6,137.2 1060.3,136.9 1075.0,129.1" fill="none" stroke="#be531a" stroke-width="2.5"/>
+<circle cx="620.0" cy="281.6" r="3" fill="#be531a"><title>M128N8 · 4 × K16 · 560.94 GFLOP/s</title></circle>
+<circle cx="634.7" cy="216.8" r="3" fill="#be531a"><title>M128N16 · 4 × K16 · 648.34 GFLOP/s</title></circle>
+<circle cx="649.4" cy="190.4" r="3" fill="#be531a"><title>M128N24 · 4 × K16 · 683.85 GFLOP/s</title></circle>
+<circle cx="664.0" cy="176.1" r="3" fill="#be531a"><title>M128N32 · 4 × K16 · 703.11 GFLOP/s</title></circle>
+<circle cx="678.7" cy="167.2" r="3" fill="#be531a"><title>M128N40 · 4 × K16 · 715.20 GFLOP/s</title></circle>
+<circle cx="693.4" cy="161.0" r="3" fill="#be531a"><title>M128N48 · 4 × K16 · 723.49 GFLOP/s</title></circle>
+<circle cx="708.1" cy="156.5" r="3" fill="#be531a"><title>M128N56 · 4 × K16 · 729.53 GFLOP/s</title></circle>
+<circle cx="722.7" cy="153.1" r="3" fill="#be531a"><title>M128N64 · 4 × K16 · 734.13 GFLOP/s</title></circle>
+<circle cx="737.4" cy="150.5" r="3" fill="#be531a"><title>M128N72 · 4 × K16 · 737.74 GFLOP/s</title></circle>
+<circle cx="752.1" cy="148.3" r="3" fill="#be531a"><title>M128N80 · 4 × K16 · 740.66 GFLOP/s</title></circle>
+<circle cx="766.8" cy="146.5" r="3" fill="#be531a"><title>M128N88 · 4 × K16 · 743.06 GFLOP/s</title></circle>
+<circle cx="781.5" cy="145.0" r="3" fill="#be531a"><title>M128N96 · 4 × K16 · 745.08 GFLOP/s</title></circle>
+<circle cx="796.1" cy="143.7" r="3" fill="#be531a"><title>M128N104 · 4 × K16 · 746.79 GFLOP/s</title></circle>
+<circle cx="810.8" cy="142.6" r="3" fill="#be531a"><title>M128N112 · 4 × K16 · 748.27 GFLOP/s</title></circle>
+<circle cx="825.5" cy="141.7" r="3" fill="#be531a"><title>M128N120 · 4 × K16 · 749.55 GFLOP/s</title></circle>
+<circle cx="840.2" cy="140.9" r="3" fill="#be531a"><title>M128N128 · 4 × K16 · 750.68 GFLOP/s</title></circle>
+<circle cx="854.8" cy="144.0" r="3" fill="#be531a"><title>M128N136 · 4 × K16 · 746.39 GFLOP/s</title></circle>
+<circle cx="869.5" cy="143.2" r="3" fill="#be531a"><title>M128N144 · 4 × K16 · 747.56 GFLOP/s</title></circle>
+<circle cx="884.2" cy="142.4" r="3" fill="#be531a"><title>M128N152 · 4 × K16 · 748.61 GFLOP/s</title></circle>
+<circle cx="898.9" cy="141.7" r="3" fill="#be531a"><title>M128N160 · 4 × K16 · 749.55 GFLOP/s</title></circle>
+<circle cx="913.5" cy="141.1" r="3" fill="#be531a"><title>M128N168 · 4 × K16 · 750.41 GFLOP/s</title></circle>
+<circle cx="928.2" cy="140.5" r="3" fill="#be531a"><title>M128N176 · 4 × K16 · 751.19 GFLOP/s</title></circle>
+<circle cx="942.9" cy="139.9" r="3" fill="#be531a"><title>M128N184 · 4 × K16 · 751.91 GFLOP/s</title></circle>
+<circle cx="957.6" cy="139.5" r="3" fill="#be531a"><title>M128N192 · 4 × K16 · 752.57 GFLOP/s</title></circle>
+<circle cx="972.3" cy="139.0" r="3" fill="#be531a"><title>M128N200 · 4 × K16 · 753.17 GFLOP/s</title></circle>
+<circle cx="986.9" cy="138.6" r="3" fill="#be531a"><title>M128N208 · 4 × K16 · 753.73 GFLOP/s</title></circle>
+<circle cx="1001.6" cy="138.2" r="3" fill="#be531a"><title>M128N216 · 4 × K16 · 754.25 GFLOP/s</title></circle>
+<circle cx="1016.3" cy="137.8" r="3" fill="#be531a"><title>M128N224 · 4 × K16 · 754.73 GFLOP/s</title></circle>
+<circle cx="1031.0" cy="137.5" r="3" fill="#be531a"><title>M128N232 · 4 × K16 · 755.18 GFLOP/s</title></circle>
+<circle cx="1045.6" cy="137.2" r="3" fill="#be531a"><title>M128N240 · 4 × K16 · 755.60 GFLOP/s</title></circle>
+<circle cx="1060.3" cy="136.9" r="3" fill="#be531a"><title>M128N248 · 4 × K16 · 756.00 GFLOP/s</title></circle>
+<circle cx="1075.0" cy="129.1" r="3" fill="#be531a"><title>M128N256 · 4 × K16 · 766.50 GFLOP/s</title></circle>
+</g></svg>

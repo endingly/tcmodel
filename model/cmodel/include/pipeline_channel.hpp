@@ -40,6 +40,14 @@ class PipelineChannel : public sc_core::sc_prim_channel, public SendIf<T>, publi
     return clearing_ ? 0 : depth_ - values_.size() - writes_.size();
   }
   std::size_t available() const override { return clearing_ ? 0 : values_.size() - reads_; }
+  // Non-consuming inspection of committed requests. Pending writes from
+  // this edge must not participate in arbitration or occupancy sampling.
+  std::size_t committed() const { return clearing_ ? 0 : values_.size(); }
+  const T& peek_at(std::size_t i) const {
+    if (i >= available())
+      throw std::out_of_range("channel lookahead");
+    return values_[reads_ + i];
+  }
   const T& peek() const override {
     if (!available())
       throw std::logic_error("读取空通道");

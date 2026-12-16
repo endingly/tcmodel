@@ -1,0 +1,20 @@
+{
+  "sources": "00170a8734730ac73221ea8f4d3035081ae2fd853f11f1d681f5fa9d826f8f48",
+  "executable": "74b9fecdcf669e29ec5d17f5aa08873709571a1f70d467991b9ccfbc0990d4cd",
+  "baseline": "156e5af030ddebbd3c017688e6a6199c65021078f4875aab094ae333e27f99b5",
+  "sweep.csv": "b5705315f6a2b20292586e02ba74920c1d5bcc667f900f91acef6f36dac1ed43",
+  "events.csv": "0f2b48100d9d91e863058a5ae96f2d16c7fcd1bd2c5ad47ecedeabd238372786",
+  "rows": 56,
+  "events": 951,
+  "GHz": 1.5,
+  "warm_retired": 4,
+  "command_columns": [
+    "m",
+    "n",
+    "steps",
+    "count",
+    "residence",
+    "peer",
+    "head_tiles"
+  ]
+}

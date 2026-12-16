@@ -36,11 +36,13 @@ def consumer(cmake, compiler, root, package_dir=None, source_dir=None, component
     (source / "main.cpp").write_text(
         '#include <array>\n'
         '#include <tcmodel/fmodel/fmodel.hpp>\n'
+        '#include <tcmodel/fmodel/tmem.hpp>\n'
         '/** @brief 核验消费者通过目标传播获得头文件路径及 C++20 要求。 */\n'
         'int main() {\n'
-        '  const std::array<tcmodel::Fp16Bits, 1> a{0x3c00};\n'
-        '  const auto result = tcmodel::evaluate_dot(a, a, 0);\n'
-        '  return result.exact == 0x3f800000 && result.structural == 0x3f800000 ? 0 : 1;\n'
+        '  std::array<tcmodel::Fp16Bits,128> a{}; a.fill(0x3c00);\n'
+        '  tcmodel::TmemStorage tmem; (void)tmem.allocator.allocate(32, 1);\n'
+        '  const auto result = tcmodel::evaluate_fp16({8,8,16},a,a,{},tcmodel::AccumulatorMode::overwrite);\n'
+        '  return result == std::vector<tcmodel::Fp32Bits>(64, 0x41800000) ? 0 : 1;\n'
         '}\n', encoding="utf-8")
     arguments = [cmake, "-S", source, "-B", build, "-G", "Ninja",
                  f"-DCMAKE_CXX_COMPILER={compiler}", "-DCMAKE_BUILD_TYPE=Release",

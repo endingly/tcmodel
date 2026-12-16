@@ -1,0 +1,20 @@
+{
+  "sources": "cf0a92eea9c03fe97944b1b83658df5df4a88eda32abb9aa3306b683793628eb",
+  "executable": "a370bd5f84e7d98bc92a14163e2ad4a11c588bd829c1925f693571250191bcee",
+  "baseline": "5317c6d1d3e9c40e4fac3191e7928eee92235f8eb963d1c940c88e463169fde6",
+  "sweep.csv": "156e5af030ddebbd3c017688e6a6199c65021078f4875aab094ae333e27f99b5",
+  "rows": 139,
+  "GHz": 1.5,
+  "warm_retired": 4,
+  "command_columns": [
+    "mode",
+    "ports",
+    "kib",
+    "n",
+    "steps",
+    "chains",
+    "count",
+    "residency",
+    "peer"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "source_sha256": "16526d1dcbe0767655defcc48d07dd09cd1d89374feb93c7c03cb530fc9675bd",
+  "executable_sha256": "c0fb33d10b0c55f4023b6756af0e9bedbd0d60e28dfc2ddc8f4c247679091c52",
+  "head": "16ddbd0f5747bfa85e444bf49d6d9d8597928bf8",
+  "grid_cases": 180,
+  "measured_runs": 268,
+  "selected": "f12_q244_m8_group",
+  "converged": {
+    "dynamic16_m10": true,
+    "dynamic8_m12": true,
+    "dynamic8_m8": true,
+    "f12_q222_m8_group": true,
+    "f12_q244_m8_group": true,
+    "f12_q268_m8_group": true,
+    "f12_q286_m8_group": true,
+    "f16_q222_m8_group": true,
+    "f16_q244_m8_group": true,
+    "f16_q268_m12_group": true,
+    "f16_q268_m16_group": true,
+    "f16_q268_m4_group": true,
+    "f16_q268_m8_group": true,
+    "f16_q286_m8_group": true,
+    "f8_q222_m8_group": true,
+    "f8_q244_m8_group": true,
+    "f8_q268_m8_group": true,
+    "f8_q286_m8_group": true
+  },
+  "traces": [
+    "f12_q244_m8_group",
+    "f8_q244_m8_group",
+    "dynamic8_m8"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "revision": "16ddbd0f5747bfa85e444bf49d6d9d8597928bf8",
+  "base": "unstaged Fp16Pipeline worktree",
+  "seed_six": 20261216,
+  "seed_pipeline": 2026,
+  "library": "2efd0b32eb580e4e60e72fc0575bb3bc69aac907c91d908442e4ae6d7fe55895",
+  "tools": {
+    "sta": "2.0.17",
+    "yosys": "Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)",
+    "verilator": "Verilator 5.032 2025-01-01 rev (Debian 5.032-1)"
+  },
+  "sha256": {
+    "rtl/experiment/lza/CMakeLists.txt": "48f323623c50138c8e1438d786d932cf3ca25fc7c8e455d3bd798286374e2cad",
+    "rtl/experiment/lza/array.sv": "4f4e45331f6dea76989bc539cfb33719e637abe60489edbe00bf0b21a9dbb6ef",
+    "rtl/experiment/lza/check.cpp": "12afa5843710a727fcee6c8c92e83b85cbef690942cd6703e4b9c4f7ccc168ef",
+    "rtl/experiment/lza/probe.sv": "2a47f382f2c9d358545de8f33466fb6a7a96918ddce6efb2660b32ebd24fd93e",
+    "rtl/experiment/lza/prove.py": "57a54bf1053e563e5abaaee7e16af4e600a7feb43119ad7ebe21e128be070b77",
+    "rtl/experiment/lza/synth.py": "3126978dd73338c4a240bfc74d775ad6ee0532a678b94fead02829d27ce81f2f",
+    "rtl/experiment/lza/tail.sv": "0c81e006d064d164334942acb87ef6d770691b806a0820a3241cb480787fea9f",
+    "rtl/experiment/lza/verify.py": "4d184b1d0be573fec190e16c06f61d0006697b2974341b1b0646fd584b508c58",
+    "docs/experiments/dp16_lza/cycles.csv": "d6f06c6baca5112d99cc800d186872a5c2dc54436b644d51de6c84a46ceb6fb3",
+    "docs/experiments/dp16_lza/predictions.csv": "5c2d5c13c6b3ae639ac6e9db42e674e757fc3c8afdbf3bd0e6edaedaf33db2d3",
+    "docs/experiments/dp16_lza/proof.csv": "20944b63728f436d27afa91e57f2a3c23e7e70e9527648653bd5fe3ea9a18005",
+    "docs/experiments/dp16_lza/synth.csv": "f20f4d1b11b7b21bb0d31eb03bbb2f1ce1ff182c350019b4d439e7b1a6f10252",
+    "docs/dp16_lza.md": "7787cf95c0e21354609b61fe6288e8d4772ac9d7ec6431ba731b2546a92c4476",
+    ".agent_idea/dp16-cpa-lza.md": "8e0af7b743db9752f0d8305ac2fab7114eb292353529dbe98db6dadd91a98a86",
+    "model/cmodel/src/resident_run.hpp": "69fac94c2aedda326497b2865379e6e75998aec390ff4d0afde5a494435ad3a7",
+    "model/cmodel/src/resident_fp16.hpp": "6e0be733299d3bd0ab3401388a51bd48aaf3c11db5eb2c01914c8567ff00e9ed",
+    "model/cmodel/src/dp16.cpp": "104f93cd99452fd717f99d184eb4e2aacad4be57fc8c22a0201080fde34da377",
+    "model/fmodel/src/fmodel.cpp": "fc803473ae97e633d9ea330e9d27d7bc7aee820405b05ff48d0718baea1a0eb4"
+  }
+}

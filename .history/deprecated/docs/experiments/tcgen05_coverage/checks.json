@@ -1,0 +1,12 @@
+{
+  "binary_sha256": "5d1ed97acce463db0f0c264f64edf4e48a9c4e91ddb4cb71175463bc460f34fd",
+  "source_sha256": "7b5d75a4764dfccd767569c20766e3a7c899de8419543f3a2bec1117b3da647d",
+  "check_script_sha256": "4a84ab6673821acb2b596690c73a991ec3c0e6161cb783ea2629f9b8a4c79347",
+  "cases": 292,
+  "files": {
+    "checks.csv": "b141cf12862107f1f101a2e2acd40fedfa7d5226ee7552904e4b6290a791012b"
+  },
+  "frequency_GHz": 1.5,
+  "warm_retired": 4,
+  "k": 16
+}

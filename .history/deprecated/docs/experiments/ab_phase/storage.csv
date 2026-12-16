@@ -1,0 +1,6 @@
+mode,age_bits,route_bits,phase_bits,saved_bits,supply_bits,supply_KiB
+ring9,1280,0,0,0,305861,37.33655
+global,0,87,15,1178,304683,37.19275
+partition,0,87,60,1133,304728,37.19824
+columns,0,87,78,1115,304746,37.20044
+masked,0,87,78,1115,304746,37.20044

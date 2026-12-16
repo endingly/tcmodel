@@ -1,0 +1,348 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1860" height="1340" viewBox="0 0 1860 1340" role="img" aria-labelledby="title desc">
+<title id="title">单条 FP16 流水线  ·  4 × 2 原生 DP16 阵列</title><desc id="desc">固定 K16，A 按行广播，B 按列广播。八个 DP16 组成四个集群，每集群两个最终化端口和两个 FP32 加法端口。TMEM 提供 C 并接收 D，标签确认返回命令管理器。图示为阶段 R 的 8×8 根表研究候选。</desc>
+<style>text{font-family:"Lato","Arial","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",sans-serif} .mono{font-family:"DejaVu Sans Mono",Consolas,"Noto Sans CJK SC","Microsoft YaHei",monospace}</style>
+<rect x="0" y="0" width="1860" height="1340" rx="0" fill="#f4f8fb" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1860" height="142" rx="0" fill="#132f43" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="10" height="142" rx="0" fill="#33ccaa" stroke="none" stroke-width="1.5"/>
+<text x="48" y="39" text-anchor="start" font-size="16.8" font-weight="700" fill="#89dfce" class="mono">TCMODEL    /    FP16     +     K16      /     CMODEL       02  /  02</text>
+<text x="46" y="106" text-anchor="start" font-size="44" font-weight="700" fill="#ffffff">单条 FP16 流水线  ·  4 × 2 原生 DP16 阵列</text>
+<text x="1812" y="56" text-anchor="end" font-size="25" font-weight="700" fill="#ffffff">128 个乘积 / 拍    ·    256 FLOP / 拍</text>
+<text x="1812" y="101" text-anchor="end" font-size="20" font-weight="500" fill="#b8d6e4">1.5 GHz 假设下，阵列发射峰值为 384 GFLOP/s</text>
+<rect x="48" y="174" width="39" height="30" rx="6" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<text x="67.5" y="196" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff" class="mono">A</text>
+<text x="100" y="197" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">命令与供数</text>
+<rect x="436" y="174" width="39" height="30" rx="6" fill="#00786e" stroke="none" stroke-width="1.5"/>
+<text x="455.5" y="196" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff" class="mono">B</text>
+<text x="488" y="197" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">行列广播与八路点积</text>
+<rect x="973" y="174" width="39" height="30" rx="6" fill="#a95806" stroke="none" stroke-width="1.5"/>
+<text x="992.5" y="196" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff" class="mono">C</text>
+<text x="1025" y="197" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">四个集群并行最终化与累加</text>
+<text x="1812" y="195" text-anchor="end" font-size="19" font-weight="500" fill="#465f72">阶段 R  ·  8 × 8 项紧凑根表</text>
+<g id="operand-path">
+<rect x="48" y="238" width="320" height="121" rx="12" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<rect x="49" y="247" width="5" height="103" rx="2" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<text x="72" y="277" text-anchor="start" font-size="23" font-weight="700" fill="#195bbb">SMEM  ·  A / B</text>
+<text x="72" y="315" text-anchor="start" font-size="19" font-weight="500" fill="#29485d">64 KiB  ·  32 bank</text>
+<text x="72" y="345" text-anchor="start" font-size="19" font-weight="500" fill="#29485d">按 K 切片，读取 FP16</text>
+<path d="M209 360L209 386" stroke="#195bbb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(209,393) rotate(90) scale(1)" fill="#195bbb"/>
+<rect x="48" y="394" width="320" height="150" rx="12" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<rect x="49" y="403" width="5" height="132" rx="2" fill="#195bbb" stroke="none" stroke-width="1.5"/>
+<text x="72" y="433" text-anchor="start" font-size="23" font-weight="700" fill="#195bbb">操作数收集器</text>
+<text x="72" y="471" text-anchor="start" font-size="19" font-weight="500" fill="#29485d">3 对可复用面板</text>
+<text x="72" y="501" text-anchor="start" font-size="19" font-weight="500" fill="#29485d">每组覆盖 8 × 8 个输出</text>
+<text x="72" y="531" text-anchor="start" font-size="19" font-weight="500" fill="#29485d">依次发出 8 个 4 × 2 子块</text>
+<rect x="48" y="604" width="320" height="247" rx="12" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<rect x="49" y="613" width="5" height="229" rx="2" fill="#6647ad" stroke="none" stroke-width="1.5"/>
+<text x="72" y="643" text-anchor="start" font-size="23" font-weight="700" fill="#6647ad">命令管理与调度</text>
+<text x="72" y="681" text-anchor="start" font-size="19" font-weight="500" fill="#29485d">7 个上下文，按组龄调度</text>
+<text x="72" y="711" text-anchor="start" font-size="19" font-weight="500" fill="#29485d">每个 DP16 有 34 份帧描述符</text>
+<text x="72" y="741" text-anchor="start" font-size="19" font-weight="500" fill="#29485d">整组预留，逐子块确认后派发</text>
+<text x="72" y="771" text-anchor="start" font-size="19" font-weight="500" fill="#29485d">最终化入口接收时归还帧</text>
+<rect x="69" y="803" width="278" height="33" rx="16.5" fill="#efeafa" stroke="none" stroke-width="1.5"/>
+<text x="208" y="825.28" text-anchor="middle" font-size="17" font-weight="700" fill="#6647ad">每个子块使用 8 个输出坐标</text>
+<path d="M209 602L209 553" stroke="#6647ad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="7 6"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(209,546) rotate(-90) scale(1)" fill="#6647ad"/>
+<text x="226" y="582" text-anchor="start" font-size="18" font-weight="700" fill="#6647ad">派发</text>
+</g>
+<rect x="436" y="238" width="489" height="613" rx="14" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<g id="broadcast">
+<path d="M368 429 H389 V284 H734" stroke="#195bbb" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="548" y="242" width="187" height="32" rx="16" fill="#e9f2fe" stroke="none" stroke-width="1.5"/>
+<text x="641.5" y="264.12" text-anchor="middle" font-size="18" font-weight="700" fill="#195bbb">B  ·  两个列向量</text>
+<circle cx="550" cy="284" r="5" fill="#195bbb"/>
+<path d="M550 284V778" stroke="#195bbb" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="624" y="318" text-anchor="middle" font-size="18" font-weight="700" fill="#195bbb" class="mono">B[:, j]</text>
+<circle cx="734" cy="284" r="5" fill="#195bbb"/>
+<path d="M734 284V778" stroke="#195bbb" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="808" y="318" text-anchor="middle" font-size="18" font-weight="700" fill="#195bbb" class="mono">B[:, j+1]</text>
+<path d="M368 494 H410 V352 M410 494V724" stroke="#00786e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="449" y="249" width="74" height="34" rx="17" fill="#dcf5ec" stroke="none" stroke-width="1.5"/>
+<text x="486" y="272.12" text-anchor="middle" font-size="18" font-weight="700" fill="#00786e">A 行</text>
+</g>
+<g id="backend-buses">
+<rect x="970" y="238" width="231" height="83" rx="12" fill="#ffefd9" stroke="none" stroke-width="1.5"/>
+<text x="1086" y="270" text-anchor="middle" font-size="22" font-weight="700" fill="#a95806">最终化  ·  3 拍</text>
+<text x="1086" y="300" text-anchor="middle" font-size="18" font-weight="600" fill="#29485d">CPA → 规格化 → RNE</text>
+<rect x="1230" y="238" width="168" height="83" rx="12" fill="#ffefd9" stroke="none" stroke-width="1.5"/>
+<text x="1314" y="270" text-anchor="middle" font-size="22" font-weight="700" fill="#a95806">根表</text>
+<text x="1314" y="300" text-anchor="middle" font-size="19" font-weight="600" fill="#29485d">根值 + C</text>
+<rect x="1460" y="238" width="179" height="83" rx="12" fill="#ffefd9" stroke="none" stroke-width="1.5"/>
+<text x="1549" y="270" text-anchor="middle" font-size="22" font-weight="700" fill="#a95806">FP32 加法</text>
+<text x="1549" y="300" text-anchor="middle" font-size="18" font-weight="600" fill="#29485d">2 拍  ·  II = 1</text>
+<rect x="1680" y="238" width="132" height="83" rx="12" fill="#efeafa" stroke="none" stroke-width="1.5"/>
+<text x="1746" y="270" text-anchor="middle" font-size="22" font-weight="700" fill="#6647ad">D 写回</text>
+<text x="1746" y="300" text-anchor="middle" font-size="18" font-weight="600" fill="#29485d">32 项队列</text>
+<path d="M1428 973V426" stroke="#195bbb" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1746 409V923" stroke="#6647ad" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g>
+<g id="cluster-0">
+<path d="M452 464H909" stroke="#cfdde6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 5"/>
+<circle cx="410" cy="352" r="5" fill="#00786e"/>
+<path d="M410 352H821" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="449" y="366" width="81" height="76" rx="8" fill="#dcf5ec" stroke="none" stroke-width="1.5"/>
+<text x="489.5" y="396" text-anchor="middle" font-size="18" font-weight="700" fill="#00786e">A 行 0</text>
+<text x="489.5" y="424" text-anchor="middle" font-size="17" font-weight="600" fill="#00786e">集群 0</text>
+<path d="M544 352h12" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M542 352h16" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="637" cy="352" r="4.6" fill="#00786e"/>
+<path d="M637 355L637 369.4" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(637,375) rotate(90) scale(0.8)" fill="#00786e"/>
+<circle cx="550" cy="409" r="4.5" fill="#195bbb"/>
+<path d="M552 409L569.26 409" stroke="#195bbb" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(575,409) rotate(0) scale(0.82)" fill="#195bbb"/>
+<rect x="575" y="375" width="124" height="66" rx="9" fill="#132f43" stroke="none" stroke-width="1.5"/>
+<text x="637" y="402" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">DP16</text>
+<text x="637" y="427" text-anchor="middle" font-size="16" font-weight="600" fill="#aeebdc">#00   ·   5 拍</text>
+<path d="M637 441V453" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M728 352h12" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M726 352h16" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="821" cy="352" r="4.6" fill="#00786e"/>
+<path d="M821 355L821 369.4" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(821,375) rotate(90) scale(0.8)" fill="#00786e"/>
+<circle cx="734" cy="409" r="4.5" fill="#195bbb"/>
+<path d="M736 409L753.26 409" stroke="#195bbb" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(759,409) rotate(0) scale(0.82)" fill="#195bbb"/>
+<rect x="759" y="375" width="124" height="66" rx="9" fill="#132f43" stroke="none" stroke-width="1.5"/>
+<text x="821" y="402" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">DP16</text>
+<text x="821" y="427" text-anchor="middle" font-size="16" font-weight="600" fill="#aeebdc">#01   ·   5 拍</text>
+<path d="M821 441V453" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M637 453 H942 V409" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M727 453h14" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M724 453h20" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="821" cy="453" r="4" fill="#00786e"/>
+<path d="M942 409L963.7 409" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(970,409) rotate(0) scale(0.9)" fill="#00786e"/>
+<rect x="970" y="367" width="231" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1085.5" y="403" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">2 路 85 位 CPA</text>
+<text x="1085.5" y="433" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">2 个 36 位浮点根</text>
+<path d="M1202 409L1223.7 409" stroke="#a95806" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1230,409) rotate(0) scale(0.9)" fill="#a95806"/>
+<rect x="1230" y="367" width="168" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1314" y="403" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">bank 0 / 1</text>
+<text x="1314" y="433" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">各 8 项</text>
+<circle cx="1428" cy="432" r="4.7" fill="#195bbb"/>
+<path d="M1426 432L1405.09 432" stroke="#195bbb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1399,432) rotate(180) scale(0.87)" fill="#195bbb"/>
+<path d="M1419 399h18" stroke="#f4f8fb" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1399 399L1453 399" stroke="#a95806" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1460,399) rotate(0) scale(1)" fill="#a95806"/>
+<rect x="1460" y="367" width="179" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1549.5" y="403" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">2 路根值 + C</text>
+<text x="1549.5" y="433" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">输出 2 个 FP32</text>
+<path d="M1640 409L1739 409" stroke="#6647ad" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1746,409) rotate(0) scale(1)" fill="#6647ad"/>
+<circle cx="1746" cy="409" r="5" fill="#6647ad"/>
+<text x="1809" y="415" text-anchor="end" font-size="19" font-weight="700" fill="#6647ad">×2</text>
+</g>
+<g id="cluster-1">
+<path d="M452 588H909" stroke="#cfdde6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 5"/>
+<circle cx="410" cy="476" r="5" fill="#00786e"/>
+<path d="M410 476H821" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="449" y="490" width="81" height="76" rx="8" fill="#dcf5ec" stroke="none" stroke-width="1.5"/>
+<text x="489.5" y="520" text-anchor="middle" font-size="18" font-weight="700" fill="#00786e">A 行 1</text>
+<text x="489.5" y="548" text-anchor="middle" font-size="17" font-weight="600" fill="#00786e">集群 1</text>
+<path d="M544 476h12" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M542 476h16" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="637" cy="476" r="4.6" fill="#00786e"/>
+<path d="M637 479L637 493.4" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(637,499) rotate(90) scale(0.8)" fill="#00786e"/>
+<circle cx="550" cy="533" r="4.5" fill="#195bbb"/>
+<path d="M552 533L569.26 533" stroke="#195bbb" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(575,533) rotate(0) scale(0.82)" fill="#195bbb"/>
+<rect x="575" y="499" width="124" height="66" rx="9" fill="#132f43" stroke="none" stroke-width="1.5"/>
+<text x="637" y="526" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">DP16</text>
+<text x="637" y="551" text-anchor="middle" font-size="16" font-weight="600" fill="#aeebdc">#02   ·   5 拍</text>
+<path d="M637 565V577" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M728 476h12" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M726 476h16" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="821" cy="476" r="4.6" fill="#00786e"/>
+<path d="M821 479L821 493.4" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(821,499) rotate(90) scale(0.8)" fill="#00786e"/>
+<circle cx="734" cy="533" r="4.5" fill="#195bbb"/>
+<path d="M736 533L753.26 533" stroke="#195bbb" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(759,533) rotate(0) scale(0.82)" fill="#195bbb"/>
+<rect x="759" y="499" width="124" height="66" rx="9" fill="#132f43" stroke="none" stroke-width="1.5"/>
+<text x="821" y="526" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">DP16</text>
+<text x="821" y="551" text-anchor="middle" font-size="16" font-weight="600" fill="#aeebdc">#03   ·   5 拍</text>
+<path d="M821 565V577" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M637 577 H942 V533" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M727 577h14" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M724 577h20" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="821" cy="577" r="4" fill="#00786e"/>
+<path d="M942 533L963.7 533" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(970,533) rotate(0) scale(0.9)" fill="#00786e"/>
+<rect x="970" y="491" width="231" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1085.5" y="527" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">2 路 85 位 CPA</text>
+<text x="1085.5" y="557" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">2 个 36 位浮点根</text>
+<path d="M1202 533L1223.7 533" stroke="#a95806" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1230,533) rotate(0) scale(0.9)" fill="#a95806"/>
+<rect x="1230" y="491" width="168" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1314" y="527" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">bank 2 / 3</text>
+<text x="1314" y="557" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">各 8 项</text>
+<circle cx="1428" cy="556" r="4.7" fill="#195bbb"/>
+<path d="M1426 556L1405.09 556" stroke="#195bbb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1399,556) rotate(180) scale(0.87)" fill="#195bbb"/>
+<path d="M1419 523h18" stroke="#f4f8fb" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1399 523L1453 523" stroke="#a95806" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1460,523) rotate(0) scale(1)" fill="#a95806"/>
+<rect x="1460" y="491" width="179" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1549.5" y="527" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">2 路根值 + C</text>
+<text x="1549.5" y="557" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">输出 2 个 FP32</text>
+<path d="M1640 533L1739 533" stroke="#6647ad" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1746,533) rotate(0) scale(1)" fill="#6647ad"/>
+<circle cx="1746" cy="533" r="5" fill="#6647ad"/>
+<text x="1809" y="539" text-anchor="end" font-size="19" font-weight="700" fill="#6647ad">×2</text>
+</g>
+<g id="cluster-2">
+<path d="M452 712H909" stroke="#cfdde6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 5"/>
+<circle cx="410" cy="600" r="5" fill="#00786e"/>
+<path d="M410 600H821" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="449" y="614" width="81" height="76" rx="8" fill="#dcf5ec" stroke="none" stroke-width="1.5"/>
+<text x="489.5" y="644" text-anchor="middle" font-size="18" font-weight="700" fill="#00786e">A 行 2</text>
+<text x="489.5" y="672" text-anchor="middle" font-size="17" font-weight="600" fill="#00786e">集群 2</text>
+<path d="M544 600h12" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M542 600h16" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="637" cy="600" r="4.6" fill="#00786e"/>
+<path d="M637 603L637 617.4" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(637,623) rotate(90) scale(0.8)" fill="#00786e"/>
+<circle cx="550" cy="657" r="4.5" fill="#195bbb"/>
+<path d="M552 657L569.26 657" stroke="#195bbb" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(575,657) rotate(0) scale(0.82)" fill="#195bbb"/>
+<rect x="575" y="623" width="124" height="66" rx="9" fill="#132f43" stroke="none" stroke-width="1.5"/>
+<text x="637" y="650" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">DP16</text>
+<text x="637" y="675" text-anchor="middle" font-size="16" font-weight="600" fill="#aeebdc">#04   ·   5 拍</text>
+<path d="M637 689V701" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M728 600h12" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M726 600h16" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="821" cy="600" r="4.6" fill="#00786e"/>
+<path d="M821 603L821 617.4" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(821,623) rotate(90) scale(0.8)" fill="#00786e"/>
+<circle cx="734" cy="657" r="4.5" fill="#195bbb"/>
+<path d="M736 657L753.26 657" stroke="#195bbb" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(759,657) rotate(0) scale(0.82)" fill="#195bbb"/>
+<rect x="759" y="623" width="124" height="66" rx="9" fill="#132f43" stroke="none" stroke-width="1.5"/>
+<text x="821" y="650" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">DP16</text>
+<text x="821" y="675" text-anchor="middle" font-size="16" font-weight="600" fill="#aeebdc">#05   ·   5 拍</text>
+<path d="M821 689V701" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M637 701 H942 V657" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M727 701h14" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M724 701h20" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="821" cy="701" r="4" fill="#00786e"/>
+<path d="M942 657L963.7 657" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(970,657) rotate(0) scale(0.9)" fill="#00786e"/>
+<rect x="970" y="615" width="231" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1085.5" y="651" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">2 路 85 位 CPA</text>
+<text x="1085.5" y="681" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">2 个 36 位浮点根</text>
+<path d="M1202 657L1223.7 657" stroke="#a95806" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1230,657) rotate(0) scale(0.9)" fill="#a95806"/>
+<rect x="1230" y="615" width="168" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1314" y="651" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">bank 4 / 5</text>
+<text x="1314" y="681" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">各 8 项</text>
+<circle cx="1428" cy="680" r="4.7" fill="#195bbb"/>
+<path d="M1426 680L1405.09 680" stroke="#195bbb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1399,680) rotate(180) scale(0.87)" fill="#195bbb"/>
+<path d="M1419 647h18" stroke="#f4f8fb" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1399 647L1453 647" stroke="#a95806" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1460,647) rotate(0) scale(1)" fill="#a95806"/>
+<rect x="1460" y="615" width="179" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1549.5" y="651" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">2 路根值 + C</text>
+<text x="1549.5" y="681" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">输出 2 个 FP32</text>
+<path d="M1640 657L1739 657" stroke="#6647ad" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1746,657) rotate(0) scale(1)" fill="#6647ad"/>
+<circle cx="1746" cy="657" r="5" fill="#6647ad"/>
+<text x="1809" y="663" text-anchor="end" font-size="19" font-weight="700" fill="#6647ad">×2</text>
+</g>
+<g id="cluster-3">
+<circle cx="410" cy="724" r="5" fill="#00786e"/>
+<path d="M410 724H821" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="449" y="738" width="81" height="76" rx="8" fill="#dcf5ec" stroke="none" stroke-width="1.5"/>
+<text x="489.5" y="768" text-anchor="middle" font-size="18" font-weight="700" fill="#00786e">A 行 3</text>
+<text x="489.5" y="796" text-anchor="middle" font-size="17" font-weight="600" fill="#00786e">集群 3</text>
+<path d="M544 724h12" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M542 724h16" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="637" cy="724" r="4.6" fill="#00786e"/>
+<path d="M637 727L637 741.4" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(637,747) rotate(90) scale(0.8)" fill="#00786e"/>
+<circle cx="550" cy="781" r="4.5" fill="#195bbb"/>
+<path d="M552 781L569.26 781" stroke="#195bbb" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(575,781) rotate(0) scale(0.82)" fill="#195bbb"/>
+<rect x="575" y="747" width="124" height="66" rx="9" fill="#132f43" stroke="none" stroke-width="1.5"/>
+<text x="637" y="774" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">DP16</text>
+<text x="637" y="799" text-anchor="middle" font-size="16" font-weight="600" fill="#aeebdc">#06   ·   5 拍</text>
+<path d="M637 813V825" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M728 724h12" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M726 724h16" stroke="#00786e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="821" cy="724" r="4.6" fill="#00786e"/>
+<path d="M821 727L821 741.4" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(821,747) rotate(90) scale(0.8)" fill="#00786e"/>
+<circle cx="734" cy="781" r="4.5" fill="#195bbb"/>
+<path d="M736 781L753.26 781" stroke="#195bbb" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(759,781) rotate(0) scale(0.82)" fill="#195bbb"/>
+<rect x="759" y="747" width="124" height="66" rx="9" fill="#132f43" stroke="none" stroke-width="1.5"/>
+<text x="821" y="774" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">DP16</text>
+<text x="821" y="799" text-anchor="middle" font-size="16" font-weight="600" fill="#aeebdc">#07   ·   5 拍</text>
+<path d="M821 813V825" stroke="#00786e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M637 825 H942 V781" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M727 825h14" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M724 825h20" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="821" cy="825" r="4" fill="#00786e"/>
+<path d="M942 781L963.7 781" stroke="#00786e" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(970,781) rotate(0) scale(0.9)" fill="#00786e"/>
+<rect x="970" y="739" width="231" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1085.5" y="775" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">2 路 85 位 CPA</text>
+<text x="1085.5" y="805" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">2 个 36 位浮点根</text>
+<path d="M1202 781L1223.7 781" stroke="#a95806" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1230,781) rotate(0) scale(0.9)" fill="#a95806"/>
+<rect x="1230" y="739" width="168" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1314" y="775" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">bank 6 / 7</text>
+<text x="1314" y="805" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">各 8 项</text>
+<circle cx="1428" cy="804" r="4.7" fill="#195bbb"/>
+<path d="M1426 804L1405.09 804" stroke="#195bbb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1399,804) rotate(180) scale(0.87)" fill="#195bbb"/>
+<path d="M1419 771h18" stroke="#f4f8fb" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1399 771L1453 771" stroke="#a95806" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1460,771) rotate(0) scale(1)" fill="#a95806"/>
+<rect x="1460" y="739" width="179" height="84" rx="10" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="1549.5" y="775" text-anchor="middle" font-size="21" font-weight="700" fill="#a95806">2 路根值 + C</text>
+<text x="1549.5" y="805" text-anchor="middle" font-size="17" font-weight="500" fill="#465f72">输出 2 个 FP32</text>
+<path d="M1640 781L1739 781" stroke="#6647ad" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1746,781) rotate(0) scale(1)" fill="#6647ad"/>
+<circle cx="1746" cy="781" r="5" fill="#6647ad"/>
+<text x="1809" y="787" text-anchor="end" font-size="19" font-weight="700" fill="#6647ad">×2</text>
+</g>
+<g id="memory">
+<rect x="48" y="900" width="842" height="159" rx="14" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<rect x="72" y="921" width="39" height="30" rx="6" fill="#6647ad" stroke="none" stroke-width="1.5"/>
+<text x="91.5" y="943" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff" class="mono">D</text>
+<text x="124" y="944" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">写确认与指令依赖</text>
+<text x="72" y="988" text-anchor="start" font-size="20" font-weight="500" fill="#132f43">TMEM 返回写标签，收齐整条指令的 D 写确认后，后继命令才可接收。</text>
+<text x="72" y="1028" text-anchor="start" font-size="19" font-weight="500" fill="#465f72">末步只读快照用于结果校验。初始化和快照导出均不计入驻留吞吐。</text>
+<path d="M207 899L207 859" stroke="#6647ad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="7 6"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(207,852) rotate(-90) scale(1)" fill="#6647ad"/>
+<rect x="970" y="900" width="842" height="159" rx="14" fill="#ffffff" stroke="#cfdde6" stroke-width="1.5"/>
+<text x="996" y="945" text-anchor="start" font-size="24" font-weight="700" fill="#132f43">TMEM  ·  分区 0 / MMA 端口 0</text>
+<text x="996" y="986" text-anchor="start" font-size="19" font-weight="500" fill="#29485d">全局 256 KiB，分为 4 个分区。每分区 32 bank，XOR 映射，1R1W。</text>
+<text x="996" y="1026" text-anchor="start" font-size="19" font-weight="500" fill="#465f72">MMA 每方向最多 16 个 FP32 字 / 拍。读写各延迟 2 拍，另计排队与仲裁。</text>
+<path d="M1428 970V899" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1428 900L1428 844" stroke="#195bbb" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1428,837) rotate(-90) scale(1)" fill="#195bbb"/>
+<text x="1443" y="881" text-anchor="start" font-size="19" font-weight="700" fill="#195bbb">读 C</text>
+<path d="M1746 901V928" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(1746,899) rotate(90) scale(1.08)" fill="#6647ad"/>
+<text x="1729" y="881" text-anchor="end" font-size="19" font-weight="700" fill="#6647ad">写 D</text>
+<path d="M970 979L898 979" stroke="#6647ad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="7 6"/>
+<path d="M 0 0 L -12 -6 L -12 6 Z" transform="translate(891,979) rotate(180) scale(1)" fill="#6647ad"/>
+<text x="930" y="960" text-anchor="middle" font-size="18" font-weight="700" fill="#6647ad">标签</text>
+</g>
+<rect x="48" y="1095" width="1764" height="152" rx="14" fill="#132f43" stroke="none" stroke-width="1.5"/>
+<text x="75" y="1136" text-anchor="start" font-size="22" font-weight="700" fill="#93ead6">一个 M16N8K16 命令如何展开</text>
+<text x="75" y="1177" text-anchor="start" font-size="22" font-weight="600" fill="#ffffff">2 个 8 × 8 组   ×   每组 8 个子块   ×   每块 8 个结果   =   128 个输出</text>
+<text x="75" y="1217" text-anchor="start" font-size="19" font-weight="500" fill="#d4e4ec">满发需 16 个阵列发射拍。命令完成还包括供数、排队和写确认。</text>
+<path d="M936 1120V1223" stroke="#4b6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="965" y="1136" text-anchor="start" font-size="22" font-weight="700" fill="#93ead6">配置与实验边界</text>
+<text x="965" y="1177" text-anchor="start" font-size="19" font-weight="500" fill="#ffffff">fp16-k16 预设保留 16 × 10 根表，图中启用了 k16-banked 及 64 项。</text>
+<text x="965" y="1217" text-anchor="start" font-size="19" font-weight="500" fill="#d4e4ec">子块级依赖解除、D 前递与端口 1 竞争流均为可选实验。</text>
+<text x="48" y="1300" text-anchor="start" font-size="19" font-weight="700" fill="#132f43">广播带宽</text>
+<text x="161" y="1300" text-anchor="start" font-size="19" font-weight="500" fill="#465f72">4 条 A 行与 2 条 B 列，每条含 16 个 FP16。阵列入口每拍共接收 192 B，广播后在八路 DP16 复用。</text>
+</svg>

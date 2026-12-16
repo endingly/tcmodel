@@ -1,0 +1,5 @@
+mode,pairs,branch_rows,leaf_rows,slots,payload_KiB,control_bits,supply_bits,supply_KiB,shared_address_xors,shared_valid_xors,leaf_branch_mux2_bits,leaf_read_fanout,branch_read_fanout
+base,0,64,256,768,24.0,1152,356877,43.5641,0,0,40960,1,1
+shared_leaf,64,64,128,640,20.0,1088,324045,39.5563,128,0,40960,2,1
+direct_leaf,64,64,128,640,20.0,1088,324045,39.5563,0,128,40960,2,1
+shared_tree,80,32,128,608,19.0,1072,315837,38.5543,0,160,40960,2,2

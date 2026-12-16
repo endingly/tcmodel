@@ -1,0 +1,7 @@
+mode,depth,cases,extra_KiB,base_blocked,blocked,peak,same,shorter,longer,different_all,changed_service
+cast_fixed2,10,67,0.5,38250,19995,10,16,6,2,7,3
+cast_fixed2,11,67,1.0,38250,0,11,16,5,3,7,3
+cast_fixed3,10,4,0.5,626,224,10,0,0,0,0,0
+cast_fixed3,11,4,1.0,626,0,11,0,0,0,0,0
+local_fixed2,10,4,0.5,555,56,10,0,0,0,0,0
+local_fixed2,11,4,1.0,555,0,11,0,0,0,0,0

@@ -7,7 +7,7 @@ include_guard(GLOBAL)
 @param PRIVATE 仅供目标内部使用的头文件目录列表。
 @param PUBLIC 目标及消费者共用的头文件目录列表。
 @param INTERFACE 仅供消费者使用的头文件目录列表。
-@note 源码 include 目录保持平铺；安装路径由 install_project_targets 配置。
+@note 保留源码 include 下的相对目录结构；安装路径由 install_project_targets 配置。
 ]]
 function(register_headers)
     include(GNUInstallDirs)

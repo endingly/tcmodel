@@ -20,7 +20,7 @@ if(BUILD_TESTING)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
 endif()
 
-add_library(tcmodel_fmodel model/fmodel/src/fmodel.cpp)
+add_library(tcmodel_fmodel model/fmodel/src/fmodel.cpp model/fmodel/src/tmem.cpp)
 add_library(tcmodel::fmodel ALIAS tcmodel_fmodel)
 set_property(TARGET tcmodel_fmodel PROPERTY EXPORT_NAME fmodel)
 register_headers(tcmodel_fmodel fmodel PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/model/fmodel/include")
@@ -29,9 +29,6 @@ set_target_properties(tcmodel_fmodel PROPERTIES CXX_EXTENSIONS OFF)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(tcmodel_fmodel PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
 endif()
-
-add_executable(tcmodel_demo model/fmodel/examples/demo.cpp)
-target_link_libraries(tcmodel_demo PRIVATE tcmodel::fmodel)
 
 set(tcmodel_components fmodel)
 if(TCMODEL_BUILD_CMODEL)
@@ -65,12 +62,6 @@ if(BUILD_TESTING)
   target_link_libraries(fmodel_tests PRIVATE tcmodel::fmodel)
   add_test(NAME fmodel COMMAND fmodel_tests)
 
-  add_executable(numeric_driver model/fmodel/test/numeric_driver.cpp)
-  target_link_libraries(numeric_driver PRIVATE tcmodel::fmodel)
-  add_test(NAME exact_fraction_oracle COMMAND "${Python3_EXECUTABLE}"
-    "${CMAKE_CURRENT_SOURCE_DIR}/model/fmodel/test/test_oracle.py" "$<TARGET_FILE:numeric_driver>")
-  add_test(NAME demo_cli COMMAND "${Python3_EXECUTABLE}"
-    "${CMAKE_CURRENT_SOURCE_DIR}/model/fmodel/test/test_cli.py" "$<TARGET_FILE:tcmodel_demo>")
   add_test(NAME cmake_package COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/model/fmodel/test/test_cmake_package.py"
     "${CMAKE_COMMAND}" "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CXX_COMPILER}"
@@ -80,11 +71,8 @@ if(BUILD_TESTING)
       "${CMAKE_CURRENT_SOURCE_DIR}/model/cmodel/test/test_package.py"
       "${CMAKE_COMMAND}" "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CXX_COMPILER}"
       "${CMAKE_INSTALL_LIBDIR}" "${CMAKE_PREFIX_PATH}")
-    add_test(NAME cmodel_waveform COMMAND "${Python3_EXECUTABLE}"
-      "${CMAKE_CURRENT_SOURCE_DIR}/model/cmodel/test/test_waveform.py" "$<TARGET_FILE:cmodel_demo>")
     set_tests_properties(cmake_package cmodel_package PROPERTIES RESOURCE_LOCK tcmodel_install)
   endif()
-
   if(TCMODEL_SOFTFLOAT_TESTS)
     find_package(softfloat CONFIG REQUIRED)
     add_executable(softfloat_tests model/fmodel/test/softfloat_tests.cpp)

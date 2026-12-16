@@ -1,0 +1,16 @@
+{
+  "k": {
+    "sources": "b1535e96708bbeba1cf5c25e00e2b9358c8daeed5e9d6b8fe1f420e92a87d96e",
+    "mma": "75cc8c281075199fee1efd90e3ef33d3b262c4884feb5d32b07bb272fb755f6d",
+    "script": "6c8f3295003fde11066a89711a34e68652c579406ff25f5f50fbdfef0051d17d",
+    "old_mma": "f66887d2608f42574066ae7a7adc9f22594f61379ccbc9102dfc08338dd682e8",
+    "helpers": {
+      "__init__.py": "c0161eda4f41453ef11f91d3c1d1eb8b2d308dec013fb25dd26579a533954880",
+      "experiment.py": "7a8e8795b996ac6cbf2114572da45b3e563d2a124b3a8f5dd59f727ae5f51374",
+      "measurement.py": "f42d84a097d4b2120103c19b45975f9a26d5e1130e11c67f7791a14ae99e779e"
+    }
+  },
+  "script": "c75bf4f0fb38c298ffe010eef977c8e8f236ed378f111fad992c2842b07bcdd2",
+  "archive": "016fbc553b2ad68706b9be50fea05aee2468382a6401fff6535c79ccf856fbad",
+  "measurements": 474
+}

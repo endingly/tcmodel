@@ -1,0 +1,9 @@
+{
+  "model_and_driver_sha256": "1a3496c06a9bb5c40dddd4b68b09ef6f4c70235df3407677440c3a187427905c",
+  "binary_sha256": "c50075ebde6f473b2597a2070e16ca182c3b4c88e60e0e58955800b400b2cbb1",
+  "frequency_ghz": 1.5,
+  "minimum_warm_retirements_per_client": 4,
+  "block_contexts": 6,
+  "instruction_slots": 2,
+  "per_client_bytes": 131072
+}

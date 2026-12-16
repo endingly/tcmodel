@@ -1,0 +1,5 @@
+mode,register_data_bits,register_control_bits,b_fifo_data_bits,b_fifo_route_bits,b_fifo_state_bits,core_payload_B,supply_bits,supply_KiB,saved_B
+payload,0,0,8192,192,40,17408,324045,39.55627,0
+direct,0,0,0,192,40,16384,315853,38.55627,1024
+parallel,2048,56,0,192,40,16640,317957,38.81311,761
+serial,2048,56,0,192,40,16640,317957,38.81311,761

@@ -1,0 +1,57 @@
+{
+  "git_head": "16ddbd0f5747bfa85e444bf49d6d9d8597928bf8",
+  "source_sha256": "b50b69f6db123115843de0e988a6a1a25262c23ed22f60e866d7bc58af92b409",
+  "executable_sha256": "47262ef5ca966c1c57dfa48ace52291cb6f0f79330d446468ef8c65ea1b2bc7c",
+  "method": "退休边界差，固定 1.5 GHz；窗口翻倍，连续两次差异不超过 1%；最多 2048 次测量退休",
+  "target_gflops": 350,
+  "build": {
+    "compiler": "GCC 15.2.0",
+    "build_type": "Release",
+    "systemc": "3.0.2, C++20",
+    "softfloat_tests": false
+  },
+  "ctest_passed": 76,
+  "grid_cases": 579,
+  "recorded_runs": 613,
+  "selected": {
+    "2048": {
+      "name": "s64_g4x8_tile_b0_e1",
+      "extra": [
+        "--local-reduction-slots",
+        "64",
+        "--operand-group-rows",
+        "4",
+        "--operand-group-columns",
+        "8",
+        "--balanced-writeback",
+        "0",
+        "--early-frame-release",
+        "1",
+        "--tile-round-robin",
+        "1"
+      ],
+      "converged": true,
+      "measure_gflops": "323.3351835",
+      "local_capacity_bytes": "2048"
+    },
+    "4096": {
+      "name": "s96_g10x8_group_b0_e1",
+      "extra": [
+        "--local-reduction-slots",
+        "96",
+        "--operand-group-rows",
+        "10",
+        "--operand-group-columns",
+        "8",
+        "--balanced-writeback",
+        "0",
+        "--early-frame-release",
+        "1"
+      ],
+      "converged": true,
+      "measure_gflops": "351.0857143",
+      "local_capacity_bytes": "3072"
+    }
+  },
+  "validation_1024_gflops": "351.0857143"
+}

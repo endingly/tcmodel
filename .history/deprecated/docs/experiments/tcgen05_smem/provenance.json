@@ -1,0 +1,17 @@
+{
+  "binary_sha256": "b6fb30046c42ba62bad594d479e63c65c559611184696e276f9c099ce7dadc56",
+  "screen": 260,
+  "long": 20,
+  "source_sha256": "28b3a53e5af5e8f986011a9130871cac841d9cb5ac5fa723a862e03a21f8e77a",
+  "files": {
+    "screen.csv": "0322348d4a3151da53ec313a00c8c4b585eccb3ff0711d49aab148a886c5edb1",
+    "long.csv": "4552829df6dba3edb5801f7ade254e8bf8a071649658594830705b3c99367df7"
+  },
+  "frequency_GHz": 1.5,
+  "warm_retired": 4,
+  "shape": [
+    128,
+    256,
+    16
+  ]
+}

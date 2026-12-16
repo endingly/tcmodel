@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.24)
+project(dp16_lza_check LANGUAGES CXX)
+find_package(tcmodel CONFIG REQUIRED COMPONENTS cmodel)
+find_package(verilator CONFIG REQUIRED)
+add_executable(lza_check check.cpp)
+target_link_libraries(lza_check PRIVATE tcmodel::cmodel)
+target_include_directories(lza_check PRIVATE ../../../model/cmodel/src)
+verilate(lza_check TOP_MODULE probe PREFIX Vprobe SOURCES tail.sv probe.sv
+         VERILATOR_ARGS -DOBSERVE)
+enable_testing()
+add_test(NAME lza_roots COMMAND lza_check roots)
+add_test(NAME lza_pipeline COMMAND lza_check pipeline)

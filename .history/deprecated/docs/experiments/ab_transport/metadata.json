@@ -1,0 +1,13 @@
+{
+  "rows": 810,
+  "source": "96500b329d8b149dc4d20dd913763236cad0a0418f6c404fb9f8ca75a16f0b28",
+  "executable": "9491e92ad49e58678291d4474640d62c89d0416fb6c6ea529bbe47da77e38382",
+  "inputs": {
+    "docs/experiments/ab_b_rows/sweep.csv": "40e7e6d182f7ee4e5fa0ee8fdd7a341cfe42756cfafd72a121ebf0323720511b",
+    "docs/experiments/ab_b_rows/probe.csv": "74fe3d627eb831ec47d668a1941522753f48f239ec195e8d51c0c63914b5473f",
+    "docs/experiments/ab_frontend/observations.csv": "368da9e85b552cc5b2e27a90b79981839ac68b52cd14a6485742eea89af4f6db",
+    "docs/experiments/ab_stripe/sweep.csv": "9b2e12ba2948470af285803925270ae9fc88a790f01d860944ef4d62ae30a6a5"
+  },
+  "sweep": "3c6bdf6c79ba97dd2bb0b1a4216b091e853b302abd0e328d58eb585448d322f5",
+  "traces": "5e06d8790ed67fd1d1caaf9a4a71bf6faf1d518ab8c48eda56b28b732104edf4"
+}

@@ -1,0 +1,4 @@
+mode,b_fifo_data_bits,b_fifo_route_bits,b_fifo_state_bits,b_panel_bits,saved_bits,core_payload_B,supply_bits,supply_KiB
+payload,8192,192,40,49152,0,17408,324045,39.5563
+direct,0,192,40,49152,8192,16384,315853,38.5563
+gated,0,192,40,49152,8192,16384,315853,38.5563

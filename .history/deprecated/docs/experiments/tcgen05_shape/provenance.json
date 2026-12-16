@@ -1,0 +1,7 @@
+{
+  "model_and_driver_sha256": "c55b03dbe8a192110f4e57ea8b33fa12ba19383b7881f8e334b710bdc48577a7",
+  "binary_sha256": "9d3986228e89d999270e37f80a0101c82f1ca2149edf908777896036042b853e",
+  "frequency_ghz": 1.5,
+  "warmup_instructions": 8,
+  "tail": "instruction_slots"
+}

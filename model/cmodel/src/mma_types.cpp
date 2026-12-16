@@ -3,7 +3,9 @@
 namespace tcmodel {
 bool MmaRequest::operator==(const MmaRequest& other) const {
   return shape.m == other.shape.m && shape.n == other.shape.n && shape.k == other.shape.k &&
-         a == other.a && b == other.b && c == other.c && tag == other.tag;
+         a == other.a && b == other.b && c == other.c && tag == other.tag && mode == other.mode &&
+         a_source == other.a_source && chain_id == other.chain_id && step == other.step &&
+         steps == other.steps;
 }
 bool MmaResponse::operator==(const MmaResponse& other) const {
   return shape.m == other.shape.m && shape.n == other.shape.n && shape.k == other.shape.k &&

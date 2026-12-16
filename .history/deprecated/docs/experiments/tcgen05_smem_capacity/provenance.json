@@ -1,0 +1,15 @@
+{
+  "binary_sha256": "4ebee184a9035741b26964c63ff0ea5b29917ece4b065ff75542f9ecc2cbb467",
+  "capacity": 10,
+  "source_sha256": "2a3ecd82058733a7986c909488f826f67fd87c874494ad888738266b87656da3",
+  "files": {
+    "capacity.csv": "884d7ccdf9811fbdc388732b6d350c2c56826a57f93b58fa5b410b726424cac0"
+  },
+  "frequency_GHz": 1.5,
+  "warm_retired": 4,
+  "shape": [
+    128,
+    256,
+    16
+  ]
+}

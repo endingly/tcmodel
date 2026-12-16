@@ -1,0 +1,39 @@
+{
+  "source_sha256": "5bcee586d9b0d3d24b7a5b88e5fe4c01295bdd499d812ea10b2984021d616ea9",
+  "executable_sha256": "79b1567f9632dce19689cb602762037c6d0105d9c48a63cf7ea7b66d1a060f0d",
+  "runs": 184,
+  "ports": 4,
+  "roots": 88,
+  "targets": {
+    "8": 192,
+    "16": 300,
+    "32": 380,
+    "48": 380,
+    "64": 380
+  },
+  "achieved": {
+    "8": 192.0,
+    "16": 303.4074074,
+    "32": 384.0,
+    "48": 384.0,
+    "64": 384.0,
+    "ordered": 338.0206904,
+    "random": 330.6818693
+  },
+  "converged": {
+    "8": true,
+    "16": true,
+    "32": true,
+    "48": true,
+    "64": true,
+    "ordered": true,
+    "random": true
+  },
+  "target_met": {
+    "8": true,
+    "16": true,
+    "32": true,
+    "48": true,
+    "64": true
+  }
+}

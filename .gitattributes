@@ -1,0 +1,4 @@
+# Preserve SHA-256 evidence and byte-for-byte replay across core.autocrlf settings.
+.history/deprecated/** text=auto eol=lf
+.history/deprecated/docs/experiments/fp16_phase1/*.csv text eol=crlf
+docs/experiments/** text=auto eol=lf

@@ -1,0 +1,3 @@
+mode,leaf_rows,leaf_control_bits,slots,payload_KiB,control_bits,supply_bits,supply_KiB,leaf_mux2_bits,leaf_index_xors,leaf_fanout,leaf_max_writes
+base,256,384,768,24.0,1152,356877,43.5641,32768,0,1,128
+shared_leaf,128,320,640,20.0,1088,324045,39.5563,32768,128,2,64

@@ -1,0 +1,21 @@
+{
+  "driver": "d68e84da8b442211fe75a0f556bfdff81927fd2de766e8ada810c596ff01fa01",
+  "script": "427a72d1771ec5034da9db1dda8194f372124c6744a2569662952500bdf4b00c",
+  "reference": "22ec920ded6e45a5dfdfe5070a21ab8959f2146d6f4082a824ee79e7460dd55c",
+  "sources": {
+    "model/fmodel/include/fmodel.hpp": "f9a1a0e8cb1064869215107da387f231f390d5e2d65bd6b51f1995c7f92c5a24",
+    "model/fmodel/src/fmodel.cpp": "d451e5db70973e2f7f959bc4f96b0729cead2625dcdef4df19d6fe457e1a1908",
+    "model/fmodel/test/numeric_driver.cpp": "88b1ffba9425c28d0a8a8867c1b7ac597a0f8a10a618c40970818cc9cb63e430",
+    "scripts/study_fp16_phase4.py": "de475ac763194f83397f0bbb708ccae95b0e850f5c4c65a3167e22e9e6d0271b",
+    "scripts/study_fp16_phase4d.py": "a34b039daf50d71275995fd8ed21acf00a0abda038d633df4b579efceaa865d8",
+    "scripts/compare_fp16_windows.py": "ff58666f6aa9a65c5bd32398a6bf1c67bae64b95304748e28ced064943ff82e4"
+  },
+  "seed": 20261213,
+  "extra_seed": 20261214,
+  "samples_per_k": 128,
+  "matched_baseline_rows": 45,
+  "accepted": [
+    "raw27_36",
+    "deferred36"
+  ]
+}

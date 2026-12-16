@@ -1,0 +1,7 @@
+scope,credits,smem_links_payload,smem_links_control,smem_pending_payload,smem_pending_control,smem_ptr_payload,smem_ptr_control,descriptor_payload,descriptor_control,flight_payload,flight_control,service_payload,service_control,payload,control,extra_KiB,gather_payload,gather_control,gather_ptr_payload,gather_ptr_control,cd_links_payload,cd_links_control,cd_pending_payload,cd_pending_control,cd_ptr_payload,cd_ptr_control,arbiter_payload,arbiter_control
+operands,1,8192,7424,4096,4096,0,45,0,48,0,26,0,4,12288,11643,2.92126,,,,,,,,,,,,
+operands,16,8192,7424,4096,4096,0,45,0,48,0,416,0,12,12288,12041,2.96985,,,,,,,,,,,,
+operands,64,8192,7424,4096,4096,0,45,0,48,0,1664,0,16,12288,13293,3.12268,,,,,,,,,,,,
+full,1,8192,7424,4096,4096,0,45,0,176,1024,26,0,4,31744,25242,6.9563,8192,344,0,7,6144,7680,4096,4224,0,144,0,1072
+full,16,8192,7424,4096,4096,0,45,0,176,16384,416,0,12,47104,25640,8.87988,8192,344,0,7,6144,7680,4096,4224,0,144,0,1072
+full,64,8192,7424,4096,4096,0,45,0,176,65536,1664,0,16,96256,26892,15.03271,8192,344,0,7,6144,7680,4096,4224,0,144,0,1072

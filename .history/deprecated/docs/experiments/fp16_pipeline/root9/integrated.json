@@ -1,0 +1,16 @@
+{
+  "cases": 956,
+  "smoke": false,
+  "clock_mhz": 1500,
+  "shape": [
+    16,
+    8,
+    16
+  ],
+  "warmup": "n/2",
+  "tail": 64,
+  "cross_partition_checks": 6,
+  "source_sha256": "6b894300f2a063151211f6f69c9947b98dc8cdfeada599e3b912e31c776984a4",
+  "binary_sha256": "a55320fba493c357869d2ffdb93a637a17f0fa5c2218c5546241875fc40e3fce",
+  "results_sha256": "71295c6970a7535e96257a38b7b75b7fed37048201e978c5f5eb90b24726fa3a"
+}

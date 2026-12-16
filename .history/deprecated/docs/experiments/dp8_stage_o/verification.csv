@@ -1,0 +1,10 @@
+case,sha256,result
+m_direct,1d758e3daeaa8041621bbe17aab1d86a68e3e587adf233cc99b690129f252f06,"PASS 537808 vectors, 120622 completed, 417186 updates, II=1, group=4, feedback=5"
+n_overlap,72ceab99c925579cd9a827709de4bcc5796a48764e325cd15174dca5ae7135c9,"PASS 537808 vectors, 120622 completed, 417186 updates, II=1, group=4, feedback=5"
+p_direct8,018ce863def34f1319540c9715d179c0f9ee05a0ef35e3b3dfc9d5d2fca34cae,"PASS 537808 vectors, 120622 completed, 417186 updates, II=1, group=4, feedback=5"
+p_overlap8,8bc2587b4f1bc7d5ef25cff0f762ec3da422f46c1d751952ec24bf0cfa054a2b,"PASS 537808 vectors, 120622 completed, 417186 updates, II=1, group=4, feedback=5"
+p_direct10,e0c7496512b64a89910dc43355b508990b4c4bc34949621240e0618c9c800ac7,"PASS 537808 vectors, 120622 completed, 417186 updates, II=1, group=4, feedback=5"
+p_overlap10,e706e188f7b4b28e2647a82f578769bf6edb6bf02720fa98ccaa97c4c7ca502b,"PASS 537808 vectors, 120622 completed, 417186 updates, II=1, group=4, feedback=5"
+p_rows8,059bf1f62863e85799414b559b30f438b3bd254ee4ede8588ea7907e8ce82179,"PASS 537808 vectors, 120622 completed, 417186 updates, II=1, group=4, feedback=5"
+p_rows10,908f1e227f63f6f6bf66bcf141e2ca9eb41d5ece85c277723368da09688fdcc9,"PASS 537808 vectors, 120622 completed, 417186 updates, II=1, group=4, feedback=5"
+p_rows12,6bcfc2fe5d0b5ea2879154c381c76c2169b19ad81e39eb303f9cbfd7442e4f31,"PASS 537808 vectors, 120622 completed, 417186 updates, II=1, group=4, feedback=5"

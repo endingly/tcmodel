@@ -1,0 +1,13 @@
+# Optional cross-check against the two mapped DP8s. Configure separately from the model.
+cmake_minimum_required(VERSION 3.24)
+project(dp8_pair_check LANGUAGES CXX)
+find_package(tcmodel CONFIG REQUIRED COMPONENTS cmodel)
+find_package(verilator CONFIG REQUIRED)
+enable_testing()
+foreach(layout h31_l32 h15_l24)
+  add_executable(check_${layout} check_pair.cpp)
+  target_link_libraries(check_${layout} PRIVATE tcmodel::cmodel)
+  target_include_directories(check_${layout} PRIVATE ../../../model/cmodel/src)
+  verilate(check_${layout} TOP_MODULE dp8 PREFIX Vdp8 SOURCES "${NETLISTS}/${layout}/pair.v")
+  add_test(NAME ${layout} COMMAND check_${layout} ${layout})
+endforeach()

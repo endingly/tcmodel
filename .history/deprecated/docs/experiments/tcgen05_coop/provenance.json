@@ -1,0 +1,23 @@
+{
+  "sources": "2cdcccfccf05556bd9593c1bc72ea909bf377a988798ec96aff7f5ccc1856ffb",
+  "executable": "a13b64621269b52ea52adfe10ab08d19d8a4ca850fa9dd48ca25200a2e1f4343",
+  "sweep.csv": "d13097ebda5fedabf51a7b9030a57c15a9509d05a16debd0c75a3aa9dec004f7",
+  "rows": 254,
+  "GHz": 1.5,
+  "warm_retired": 4,
+  "peak_gflops": 3072,
+  "command_columns": [
+    "topology",
+    "feed",
+    "ports",
+    "m",
+    "n",
+    "steps",
+    "chains",
+    "count",
+    "contexts",
+    "stages",
+    "peer",
+    "smem_kib"
+  ]
+}

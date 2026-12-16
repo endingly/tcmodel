@@ -1,0 +1,11 @@
+{
+  "binary_sha256": "1870b02c07a80f3737a60a0a5db6eed6c3e9e11daaf56aded81a18ab438b78c5",
+  "cases": 98,
+  "warm_retired": 4,
+  "frequency_GHz": 1.5,
+  "source_sha256": "28d0fb91c317ea5fb7b8058fa1c170ca5377492eca92c09a544cb08e523012cd",
+  "files": {
+    "summary.csv": "932519d705eef44dd330aabaf1b9027441d727a9ca28e46fa0ce1196a29e9dbb",
+    "events.csv": "7e4d3c30232042a76884c5a425fbe95276edef6899fc00ffaf8751dec01a1c13"
+  }
+}

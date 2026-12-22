@@ -23,7 +23,7 @@ enum class FloatClass { zero, subnormal, normal, infinity, nan };
 /** @brief 浮点解码结果；有限值等于 (-1)^sign × significand × 2^exponent。 */
 struct DecodedFloat {
   std::uint32_t bits{};            ///< 保留输入的原始编码，包括 NaN 载荷。
-  unsigned      bit_width{};       ///< 输入编码宽度，取 16 或 32。
+  unsigned      bit_width{};       ///< 输入编码宽度（TF32 取 32 位容器宽度）。
   bool          sign{};            ///< 符号位，负数为真。
   FloatClass    classification{};  ///< 数值分类。
   std::uint32_t significand{};     ///< 有限数的整数尾数，规格化数包含隐藏位。
@@ -66,4 +66,15 @@ inline constexpr std::size_t fp16_smem_bytes = 256 * 1024;
 [[nodiscard]] std::vector<Fp32Bits> evaluate_fp16(
     Shape shape, std::span<const Fp16Bits> a, std::span<const Fp16Bits> b,
     std::span<const Fp32Bits> c, AccumulatorMode mode = AccumulatorMode::accumulate);
+/// SM 参考模型支持已驻留的 smem、tmem，预留的 copy_to_tmem 不可执行。
+enum class OperandSource { smem, tmem, copy_to_tmem };
+[[nodiscard]] bool valid_fp16_sm_operands(Shape shape, std::span<const Fp16Bits> a,
+                                          std::span<const Fp16Bits> b, std::span<const Fp32Bits> c,
+                                          AccumulatorMode mode,
+                                          OperandSource   source = OperandSource::smem) noexcept;
+/// M64/128，N8..256，K 表示同址 K16 指令链的总规约长度。每个 K16 步独立形成根并舍入 FP32，不观察中间版本。
+[[nodiscard]] std::vector<Fp32Bits> evaluate_fp16_sm(
+    Shape shape, std::span<const Fp16Bits> a, std::span<const Fp16Bits> b,
+    std::span<const Fp32Bits> c, AccumulatorMode mode = AccumulatorMode::accumulate,
+    OperandSource source = OperandSource::smem);
 }

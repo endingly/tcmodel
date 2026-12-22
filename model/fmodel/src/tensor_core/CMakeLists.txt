@@ -1,0 +1,5 @@
+add_subdirectory(dp16)
+add_subdirectory(scale_feed)
+if(BUILD_TESTING)
+  add_subdirectory(../../test/tensor_core tests)
+endif()

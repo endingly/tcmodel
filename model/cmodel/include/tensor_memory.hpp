@@ -28,7 +28,15 @@ struct TmemPort : sc_core::sc_module {
         read_results("read_results", read_depth),
         write_results("write_results", depth) {}
 };
-/** @brief 两个客户端分别为 MMA 和寄存器传输，允许扩展用于合成流量测试。 */
+/// 仅 pair64 统计物理授权次数。数组下标为客户端号，单半字访问也占一个端口。
+struct TmemPairStats {
+  std::array<std::uint64_t, 2> reads{}, writes{}, partial_reads{}, partial_writes{};
+  std::uint64_t                write_collisions{};
+  // 分离读回压与写确认停收。pending 仅计 bank 候选和在途，单位为 32 位字。
+  std::array<std::uint64_t, 2> read_response_stalls{};
+  std::array<std::size_t, 2>   peak_read_pending{};
+};
+/** @brief 两个客户端分别为 MMA 和寄存器传输，单流水对照只连接 MMA。 */
 class TensorMemoryPartition : public sc_core::sc_module {
  public:
   sc_core::sc_in<bool>         clk{"clk"}, reset{"reset"};
@@ -37,6 +45,8 @@ class TensorMemoryPartition : public sc_core::sc_module {
                         std::size_t clients, std::size_t mma_read_depth = 128);
   ~TensorMemoryPartition() override;
   [[nodiscard]] MemoryStatistics statistics() const;
+  [[nodiscard]] TmemPairStats pair_statistics() const;
+  [[nodiscard]] std::size_t index() const;
   [[nodiscard]] bool idle() const;  ///< 候选表、在途操作及通道全部排空。
   void trace(sc_core::sc_trace_file*) const;
 
@@ -47,15 +57,18 @@ class TensorMemoryPartition : public sc_core::sc_module {
 };
 /** @brief 一个 SM 的四个分区共同使用一份功能存储和统一列分配器。 */
 class TensorMemory : public sc_core::sc_module, public TmemControlIf {
-  TmemStorage memory_;
-  std::size_t peak_{};
+  const TensorMemoryConfig config_;
+  TmemStorage              memory_;
+  std::size_t              peak_{};
   void tick();
 
  public:
   sc_core::sc_in<bool>                      clk{"clk"}, reset{"reset"};
   sc_core::sc_vector<TensorMemoryPartition> partitions;
-  explicit TensorMemory(sc_core::sc_module_name, TensorMemoryConfig = {}, std::size_t clients = 1,
-                        std::size_t mma_read_depth = 128);
+  explicit TensorMemory(sc_core::sc_module_name,
+                        TensorMemoryConfig  = TensorMemoryConfig::blackwell(),
+                        std::size_t clients = 2, std::size_t mma_read_depth = 128);
+  [[nodiscard]] const TensorMemoryConfig& config() const { return config_; }
   bool available() const override;
   bool available(std::size_t columns, bool half = false) const override {
     return memory_.allocator.fits(columns, half);
@@ -67,6 +80,7 @@ class TensorMemory : public sc_core::sc_module, public TmemControlIf {
   std::vector<Fp32Bits> snapshot(TmemAllocation h, TmemLayout l) const override {
     return memory_.load(h, l);
   }
+  [[nodiscard]] bool valid(TmemAllocation h) const { return memory_.allocator.valid(h); }
   void release(TmemAllocation) override;  ///< 所有引用该区域的写操作须已确认。
   [[nodiscard]] std::size_t allocated_bytes() const;
   [[nodiscard]] std::size_t peak_bytes() const { return peak_; }

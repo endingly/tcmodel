@@ -1,5 +1,7 @@
 # FP16 单流水迁移独立审计
 
+> 2026-12-17 归档说明　本文的接口、默认值和命令对应[迁移前的工作树](../.history/deprecated/fp16-sm8/README.md)。当前入口见[周期契约](cmodel_timing.md)。
+
 2026-12-16 · 架构 A `/root` · 独立审计 A `/root/single_migration_audit` · 基点 `16ddbd0` 加交接时的未提交修改。
 
 ## 初审
@@ -12,7 +14,7 @@
 
 ## 实现复核
 
-检查 [fmodel](../model/fmodel/src/fmodel.cpp)、[数组](../model/cmodel/src/resident_fp16.hpp)、[驻留调度](../model/cmodel/src/resident_run.hpp)、[完整作业](../model/cmodel/src/fp16_pipeline.cpp)和存储路径。fmodel 直接遍历输出坐标，逐步独立求 16 个乘积的精确和，先舍入 36 位根再做 FP32 加法。cmodel 的两个最终化路径分别使用联合预测器和独立 S4、CPA、规格化、根舍入。两条路径共享 FP32 加法，因此加测了独立数值参考，避免只对比共用代码。
+检查 [fmodel](../.history/deprecated/fp16-sm8/model/fmodel/src/fmodel.cpp)、[数组](../.history/deprecated/fp16-sm8/model/cmodel/src/resident_fp16.hpp)、[驻留调度](../.history/deprecated/model/cmodel/src/resident_single/resident_run.hpp)、[完整作业](../.history/deprecated/fp16-sm8/model/cmodel/src/fp16_pipeline.cpp)和存储路径。fmodel 直接遍历输出坐标，逐步独立求 16 个乘积的精确和，先舍入 36 位根再做 FP32 加法。cmodel 的两个最终化路径分别使用联合预测器和独立 S4、CPA、规格化、根舍入。两条路径共享 FP32 加法，因此加测了独立数值参考，避免只对比共用代码。
 
 独立临时夹具位于 `out/single_migration_audit/`。其中 `oracle.py` 采用 Python 任意精度整数以 2⁻²⁴ 为 FP16 格点，乘积累加后保留 28 位有效数，再移到 2⁻¹⁴⁹ 的 FP32 格点与初始或上一版本相加并舍入。单独处理 NaN、无穷和两种符号零。`probe.cpp` 通过公共握手驱动周期模型，按每拍实际发射队列检查延迟，同时检查整份响应、SMEM/TMEM 字数、块计数、提交与确认次序。
 

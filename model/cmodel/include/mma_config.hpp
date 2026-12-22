@@ -22,20 +22,18 @@ struct BankedMemoryConfig {
   std::size_t clients{1};  ///< 各客户端独立端口；pending 是每客户端每方向的预留数。
   void validate() const;   ///< 检查四字节容量和非零资源。
 };
-enum class TmemMapping { lane, linear, xor_lane };
-/// 1RW 共享端口按来源轮询，或先轮换读写方向再在方向内轮询客户端。
-enum class TmemArbitration { source, direction };
-/** @brief TMEM 单分区物理资源假设，配额按 32 位字计。 */
+// 单流水对照与整 SM 分别使用 32 位和 64 位物理字。带宽及 pending 均按逻辑 32 位字计。
+enum class TmemService { single, pair64 };
 struct TensorMemoryConfig {
-  std::size_t  banks{32}, read_latency{2}, write_latency{2}, pending{128};
-  BankPortMode mode{BankPortMode::separate};
-  TmemMapping  mapping{TmemMapping::xor_lane};  ///< 默认 local_lane XOR (column << 2)。
+  TmemService service{TmemService::pair64};
+  std::size_t banks{32}, read_latency{3}, write_latency{3}, pending{256};
+  std::size_t read_ports{2}, write_ports{1}, mma_width{64};
+  static TensorMemoryConfig blackwell() { return {}; }  ///< 工程假设，每个 bank 双读共享写。
+  static TensorMemoryConfig single_pipeline() {
+    return {TmemService::single, 64, 2, 2, 192, 1, 1, 16};
+  }
+  bool operator==(const TensorMemoryConfig&) const = default;
   void validate() const;
   [[nodiscard]] std::size_t bank(TmemAddress a) const;
-  std::size_t     mma_width{16};                         ///< 端口 0 每方向字数，零沿用 bank 数。
-  bool            tag_ack{true};                         ///< 端口 0 的写确认只返回标签和时刻。
-  std::size_t     xor_shift{2};                          ///< XOR 映射的列号左移量。
-  TmemArbitration arbitration{TmemArbitration::source};  ///< 每个 bank 轮询客户端和读写方向。
-  [[nodiscard]] std::size_t width() const { return mma_width ? mma_width : banks; }
 };
 }

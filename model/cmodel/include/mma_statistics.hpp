@@ -13,6 +13,7 @@ struct MemoryStatistics {
       client_response_stalls;              ///< 各客户端有候选但无授权的最长连续拍数、响应阻塞次数。
   std::vector<std::uint64_t> client_lost;  ///< 与其他客户端竞争同一授权失败的 bank 端口次数。
   std::vector<std::uint64_t> client_wait;  ///< 分区仲裁后仍等待授权的字拍，含接入宽度限制。
-  std::vector<std::uint64_t> client_reads, client_writes;  ///< 按客户端统计授权的物理字数。
+  std::vector<std::uint64_t> client_reads,
+      client_writes;  ///< 按客户端统计授权的 32 位逻辑字数。物理列对另见 pair_statistics()。
 };
 }

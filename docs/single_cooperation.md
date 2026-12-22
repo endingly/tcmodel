@@ -1,6 +1,10 @@
 # 八条 FP16 流水如何协同
 
-2026-12-16 · [已落地的单流水](single_fp16.md) · [推演脚本](../scripts/check_fp16_cooperation.py) · [64 组明细](experiments/single_fp16/mapping.csv) · [旧八流水对照](../.history/deprecated/README.md)
+> 2026-12-17 归档说明　本文的接口、默认值和命令对应[迁移前的工作树](../.history/deprecated/fp16-sm8/README.md)。当前入口见[周期契约](cmodel_timing.md)。
+
+> [四分区同时运行实测](sm_fp16.md)已完成。本文保留旧驻留模型的协同推演。涉及末步写回、局部累加和测量拍数的结论已由[逐 K16 回写主线](tmem_stream.md)更新。
+
+2026-12-16 · [已落地的单流水](single_fp16.md) · [推演脚本](../.history/deprecated/fp16-sm8/scripts/check_fp16_cooperation.py) · [64 组明细](experiments/single_fp16/mapping.csv) · [旧八流水对照](../.history/deprecated/README.md)
 
 本文是下一步设计建议。单流水的拍数来自 SystemC，八路部分仅做静态地址、容量、端口和工作量核算。每 SM 的 SMEM 与 TMEM 各 256 KiB。假定 1.5 GHz、每乘加 2 FLOP，单流水每拍发 8 个 DP16，满发为 384 GFLOP/s，八条的理论上限为 3,072 GFLOP/s。尚未建立新八路周期模型，也没有物理时序结论。
 
@@ -52,3 +56,7 @@ M128 余 24 列时每分区仍有 16 组同步冲突。交换列对只能作为�
 3. 区分驻留发射、到最后写确认、带搬入及导出的端到端吞吐。旧八路长测仅作为旧协议对照。完整 M/N 网格需另做周期回归。
 
 在仓库根执行 `python3 scripts/check_fp16_cooperation.py docs/experiments/single_fp16/mapping.csv` 可重算。各行代表一个 K16 截面，流量按全 SM 计，TMEM 冲突按单分区单方向计一次首读或末写。未跨轮缓存 A/B。
+
+## 单分区验证进展
+
+[双流水组织提案](../.agent_idea/fp16-dual-partition.md)沿用整链归属，提出分区共享 A 双槽、两路独立发射和按四行组调整列对顺序。新顺序在同步和相差一拍的连续流中消除了同向 TMEM 冲突。相差两拍时所有重叠批次仍冲突。提案含 630 组地址枚举及 24 列共享 A 读口反例。[单分区周期验证](dual_partition.md)已覆盖两路独立发射、真实 TMEM 竞争和跨块预取。动态仲裁会改变相位，静态重叠次数不能直接折算为停顿。四分区同时工作仍待验证。

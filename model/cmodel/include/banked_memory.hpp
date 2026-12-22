@@ -27,6 +27,8 @@ class BankedMemory : public sc_core::sc_module, public MemoryControlIf {
   explicit BankedMemory(sc_core::sc_module_name name, BankedMemoryConfig config = {});
   ~BankedMemory() override;
   bool can_allocate(std::size_t size) const override;
+  /// 整个字节区间须在同一份未释放的分配内，用于驻留描述符导入检查。
+  [[nodiscard]] bool contains(std::size_t base, std::size_t bytes) const;
   std::size_t allocate(std::size_t size) override;
   void initialize(std::size_t base, std::span<const std::uint32_t> values) override;
   void release(std::size_t base) override;

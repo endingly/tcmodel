@@ -1,0 +1,6 @@
+add_executable(tc_mx32 mx32.cpp)
+target_link_libraries(tc_mx32 PRIVATE tcmodel::cmodel)
+target_compile_options(tc_mx32 PRIVATE -Wall -Wextra -Wpedantic)
+foreach(depth 0 1 2 3 4 8)
+  add_test(NAME mx32_depth_${depth} COMMAND tc_mx32 ${depth})
+endforeach()

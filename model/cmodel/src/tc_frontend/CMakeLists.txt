@@ -1,0 +1,7 @@
+target_sources(tcmodel_cmodel PRIVATE tc_frontend.cpp)
+add_subdirectory(decoder)
+add_subdirectory(command_controller)
+add_subdirectory(scheduler)
+add_subdirectory(operand_controller)
+add_subdirectory(completion)
+add_subdirectory(scoreboard)

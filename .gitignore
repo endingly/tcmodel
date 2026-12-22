@@ -5,6 +5,7 @@
 __pycache__/
 *.pyc
 docs/experiments/*
+!docs/experiments/multiprecision_audit.md
 !docs/experiments/fp16_pipeline/
 !docs/experiments/tcgen05_shape/
 !docs/experiments/tcgen05_shared/
@@ -44,3 +45,8 @@ docs/fp16_*.md
 !docs/experiments/ab_transport/
 !docs/experiments/dp16_lza/
 !docs/experiments/single_fp16/
+!docs/experiments/dual_partition/
+!docs/experiments/tmem_bandwidth/
+
+!docs/fp16_sm32_audit.md
+!docs/experiments/tc_scheduler/

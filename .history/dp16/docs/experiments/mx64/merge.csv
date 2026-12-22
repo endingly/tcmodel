@@ -1,0 +1,7 @@
+case,count,normalize,fixed,triple,fixed_rescue
+local,8192,0,0,0,0
+full,8192,0,0,0,0
+gap,8192,0,0,0,0
+cancel_c,8192,5762,6341,5815,0
+cancel_pair,8192,0,0,5715,0
+tie,8192,0,0,0,0

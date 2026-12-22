@@ -1,0 +1,5 @@
+omission,expected,broken
+12_per_slot,0x33000000,0x06600000
+drop_top_sign,0x77100000,0xf6e00000
+exclusive_lead,0x3f800000,0x14000000
+no_sticky,0x3f800001,0x3f800000

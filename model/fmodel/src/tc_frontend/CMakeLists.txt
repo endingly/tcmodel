@@ -1,0 +1,5 @@
+add_subdirectory(descriptor)
+add_subdirectory(decoder)
+if(BUILD_TESTING)
+  add_subdirectory(../../test/tc_frontend tests)
+endif()

@@ -129,8 +129,8 @@ struct Bench {
                 s.tiles == old.tiles + mt * nt && s.batches == old.batches + batches &&
                 s.results == s.batches && s.response_stalls == old.response_stalls + stalls &&
                 s.smem_words == old.smem_words + words &&
-                s.tmem_reads == old.tmem_reads + r.c.size() &&
-                s.tmem_writes == old.tmem_writes + m * n &&
+                s.tmem_reads == old.tmem_reads + r.c.size() + m * n * (k / 16 - 1) &&
+                s.tmem_writes == old.tmem_writes + m * n * (k / 16) &&
                 s.a_vectors - old.a_vectors == m * nt * k / 16 &&
                 s.b_vectors - old.b_vectors == 2 * batches,
             "事务计数不符");
@@ -139,13 +139,13 @@ struct Bench {
             "末批时序错误");
     const auto ticks = s.last_ack - s.accept_cycle;
     if (m == 16 && n == 16 && k == 4096)
-      require(ticks == (r.c.empty() ? 8222u : 8235u) + latency, "长链主线偏离实验时序");
+      require(ticks == (latency == 8 ? 12310u : 12312u), "长链主线偏离实验时序");
     std::cout << m << ',' << n << ',' << k << ',' << (r.c.empty() ? "overwrite" : "load") << ','
               << batches << ',' << s.first_issue - s.accept_cycle << ','
               << s.last_issue - s.accept_cycle << ',' << ticks << ','
-              << s.retire_cycle - s.accept_cycle << ',' << words * 4 << ',' << r.c.size() * 4 << ','
-              << m * n * 4 << ','
-              << 384.0 * static_cast<double>(batches) / static_cast<double>(ticks) << '\n';
+              << s.retire_cycle - s.accept_cycle << ',' << words * 4 << ','
+              << (s.tmem_reads - old.tmem_reads) * 4 << ',' << (s.tmem_writes - old.tmem_writes) * 4
+              << ',' << 384.0 * static_cast<double>(batches) / static_cast<double>(ticks) << '\n';
   }
 };
 void test(Bench& b) {
@@ -203,22 +203,25 @@ void test(Bench& b) {
 }
 int sc_main(int argc, char** argv) {
   try {
-    bool testing = false, baseline = false;
+    bool testing = false;
+    std::optional<Fp16Finalization> mode;
     for (int i = 1; i < argc; ++i) {
       const std::string_view option = argv[i];
       if (option == "--test")
         testing = true;
       else if (option == "--baseline")
-        baseline = true;
+        mode = Fp16Finalization::baseline;
+      else if (option == "--eight")
+        mode = Fp16Finalization::cpa_lza;
       else
-        throw std::invalid_argument("fp16_study [--test] [--baseline]");
+        throw std::invalid_argument("fp16_study [--test] [--baseline|--eight]");
     }
     std::optional<Fp16Pipeline> pipe;
-    if (baseline)
-      pipe.emplace("fp16", Fp16Finalization::baseline);
+    if (mode)
+      pipe.emplace("fp16", *mode);
     else
       pipe.emplace("fp16");
-    Bench b(*pipe, baseline ? 10 : 8);
+    Bench b(*pipe, mode ? (*mode == Fp16Finalization::baseline ? 10 : 8) : Fp16Timing::latency);
     b.clear();
     std::cout << "m,n,k,initial,batches,first_issue,last_issue,ack_cycles,retire_cycles,smem_B,"
                  "tmem_read_B,tmem_write_B,ack_GFLOPs\n";

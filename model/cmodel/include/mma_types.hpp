@@ -8,7 +8,6 @@
 #include <vector>
 /** @file mma_types.hpp @brief MMA 公共请求、事务及资源计数类型。 */
 namespace tcmodel {
-enum class OperandSource { smem, tmem, copy_to_tmem };
 /** @brief 一条独立 MMA 命令，矩阵按行优先排列并在接收时保存快照。 */
 struct MmaRequest {
   Shape                 shape{1, 1, 1};                     ///< M、N、K，沿用功能模型的尺寸范围。
@@ -19,7 +18,7 @@ struct MmaRequest {
   AccumulatorMode       mode{AccumulatorMode::accumulate};  ///< 覆盖时不提供 C。
   std::uint64_t         chain_id{};                         ///< 在途链标识，同一链从第零步开始。
   std::size_t           step{}, steps{1};                   ///< 整作业要求 step=0，steps=1。
-  OperandSource         a_source{OperandSource::smem};      ///< 单流水仅接受 smem。
+  OperandSource         a_source{OperandSource::smem};      ///< 当前两种周期入口均只接受 smem。
   /** @brief 比较请求数据，供 SystemC 信号检测变化。 */
   bool operator==(const MmaRequest& other) const;
 };

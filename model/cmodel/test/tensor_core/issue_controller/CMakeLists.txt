@@ -1,0 +1,3 @@
+add_executable(tc_issue_controller_tests tc_issue_controller_tests.cpp)
+target_link_libraries(tc_issue_controller_tests PRIVATE tcmodel::cmodel)
+add_test(NAME tc_issue_controller COMMAND tc_issue_controller_tests)

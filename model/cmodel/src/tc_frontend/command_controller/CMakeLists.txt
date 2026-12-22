@@ -1,0 +1,1 @@
+target_sources(tcmodel_cmodel PRIVATE tc_command_controller.cpp)

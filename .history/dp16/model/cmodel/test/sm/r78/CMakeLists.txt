@@ -1,0 +1,6 @@
+add_executable(tc_r78 r78.cpp)
+target_link_libraries(tc_r78 PRIVATE tcmodel::cmodel)
+target_compile_options(tc_r78 PRIVATE -Wall -Wextra -Wpedantic)
+foreach(depth 0 1 2 3 4 8)
+  add_test(NAME r78_sm_depth_${depth} COMMAND tc_r78 ${depth})
+endforeach()

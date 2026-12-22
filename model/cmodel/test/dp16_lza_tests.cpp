@@ -55,29 +55,38 @@ void boundaries() {
     verify({word(), word()});
 }
 
-// 8×8 的八行满速轮转，前驱写回可与下一次发射同拍或更晚，实际读必须命中前驱版本。
+// 仅在测试端构造逐批 C 值，同时核对两个切分的取 C 时刻和连续输出。
+struct TestC {
+  unsigned                batches = 8;
+  std::optional<unsigned> observed;
+  Line read(unsigned batch) {
+    check(!observed, "C 多读");
+    observed = batch;
+    Line data;
+    data.fill(std::bit_cast<Fp32Bits>(float((batch / 8) * 16)));
+    return data;
+  }
+};
 void feedback(Fp16Finalization mode, unsigned latency) {
-  const unsigned read = latency - 3;
-  const Tile     t{8, 8};
-  Panel          panel(t);
-  for (auto& v : panel.data)
+  const unsigned        read = latency - 3;
+  std::array<Vector, 6> panel;
+  for (auto& v : panel)
     v.fill(0x3c00);
-  Accumulator        acc(t.batches());
+  TestC              acc;
   Array              array(mode);
   constexpr unsigned count = 64;
   for (unsigned now = 0; now < count + latency; ++now) {
-    acc.begin_cycle();
-    auto       out   = array.tick(now < count ? &panel : nullptr, now, true, acc);
+    acc.observed.reset();
+    auto out =
+        array.tick_vectors(panel.data(), now < count ? panel.data() + 4 : nullptr, now, true, acc);
     const bool reads = now >= 8 + read && now < count + read;
-    check(acc.read_row.has_value() == reads && (!reads || *acc.read_row == (now - read) % 8),
+    check(acc.observed.has_value() == reads && (!reads || *acc.observed == now - read),
           "读 C 时刻错误");
     check(bool(out) == (now >= latency), "批次延迟错误");
     if (out) {
       check(out->batch == now - latency, "批次号错误");
       for (auto d : out->d)
-        check(d == std::bit_cast<Fp32Bits>(float((out->batch / 8 + 1) * 16)), "8×8 反馈错位");
-      if (out->batch + 8 < count)
-        acc.write(out->batch + 8, out->d);
+        check(d == std::bit_cast<Fp32Bits>(float((out->batch / 8 + 1) * 16)), "逐批 C 错位");
     }
   }
 }

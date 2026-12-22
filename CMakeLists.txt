@@ -22,6 +22,8 @@ endif()
 
 add_library(tcmodel_fmodel model/fmodel/src/fmodel.cpp model/fmodel/src/tmem.cpp)
 add_library(tcmodel::fmodel ALIAS tcmodel_fmodel)
+add_subdirectory(model/fmodel/src/tc_frontend)
+add_subdirectory(model/fmodel/src/tensor_core)
 set_property(TARGET tcmodel_fmodel PROPERTY EXPORT_NAME fmodel)
 register_headers(tcmodel_fmodel fmodel PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/model/fmodel/include")
 target_compile_features(tcmodel_fmodel PUBLIC cxx_std_20)

@@ -1,0 +1,108 @@
+--- a/model/cmodel/src/fp16_sm.cpp
++++ b/model/cmodel/src/fp16_sm.cpp
+@@ -2,4 +2,6 @@
+ #include "resident_pack.hpp"
+ #include "sm_feed.hpp"
++#include <cstdlib>
++#include <iostream>
+
+ namespace tcmodel {
+@@ -44,4 +46,5 @@
+   std::vector<Lane> pipe;
+   unsigned          booked{}, issued{}, sent{};
++  unsigned max_ack_groups{};
+   Slice(unsigned p, const WideFeed& feed, TmemAllocation allocation, bool clear)
+       : part(p),
+@@ -60,4 +63,15 @@
+     return TmemAddress{32 * part + j / 2, h.base + 2 * (b % per) + j % 2}.encode();
+   }
++  // Check exactly the same pre-edge conditions as reserve(), without updating counters.
++  bool eligible(const WideFeed& feed, TensorMemoryPartition& tm, unsigned pause, std::uint64_t now) {
++    auto& c = pipe.front().c;
++    if ((pause & 7) || booked == groups || !feed.ready(part, booked) ||
++        booked >= prefix.next + per || booked - sent >= depth)
++      return false;
++    return booked < skip || (tm.ports[0].reads.free() >= width &&
++                             c.sent - c.used < c.tickets.size() &&
++                             (booked < skip + rows ||
++                              c.ticket(booked - rows).sent + lead + 5 < now + 6));
++  }
+   void reserve(const WideFeed& feed, TensorMemoryPartition& tm, Fp16SmPart& s) {
+     if (booked == groups)
+@@ -154,10 +168,13 @@
+       ++s.c_words;
+     }
++    std::bitset<8> touched;
+     for (unsigned i = 0; !(pause & 8) && i < width && port.write_results.receive(r); ++i) {
+       check(r.tag < sent * width && !r.address && !r.value, "D 确认标签错误");
+       prefix.accept(static_cast<unsigned>(r.tag / width), static_cast<unsigned>(r.tag % width));
++      touched.set((r.tag / width) % 8);
+       ++s.d_words;
+     }
+     // 即使最后一个字已经到达，补洞后仍然每拍只退休一个列对。
++    max_ack_groups = std::max(max_ack_groups, static_cast<unsigned>(touched.count()));
+     prefix.tick(width);
+     if (prefix.next != s.retired && prefix.next % per == 0)
+@@ -184,4 +201,6 @@
+   std::array<std::optional<Slice>, 4> slices;
+   unsigned                            run{};
++  unsigned partial{}, different{}, max_skew{}, max_ack_groups{};
++  bool lock = std::getenv("TC_LOCK") != nullptr;
+   SmJob(const MmaRequest& r, std::size_t addr, TmemAllocation allocation)
+       : h(allocation), layout{0, 0, r.shape.m, r.shape.n, r.shape.m == 64}, feed(r.shape, addr) {
+@@ -193,10 +212,32 @@
+     bool     done   = true;
+     unsigned active = 0;
++    unsigned ready = 0, first = UINT32_MAX, last = 0, low = UINT32_MAX, high = 0;
++    for (unsigned p = 0; p < 4; ++p)
++      if (slices[p]->eligible(feed, tm.partitions[p], pause >> (5*p), stats.cycles-stats.accept))
++        ready |= 1u << p;
++    if (lock && ready != 15)
++      pause |= 1 | (1 << 5) | (1 << 10) | (1 << 15);
+     for (unsigned p = 0; p < slices.size(); ++p) {
+       auto& slice = *slices[p];
++      const auto b = slice.booked, i = slice.issued;
+       active += slice.advance(feed, tm.partitions[p], pause >> (5 * p), stats.cycles - stats.accept,
+                               stats);
++      check(slice.booked == b + (lock ? ready == 15 : (ready >> p) & 1u), "reservation mismatch");
++      if (i != slice.issued) {
++        first = std::min(first, i);
++        last = std::max(last, i);
++      }
++      low = std::min(low, slice.issued);
++      high = std::max(high, slice.issued);
++      max_ack_groups = std::max(max_ack_groups, slice.max_ack_groups);
+       done &= slice.prefix.next == slice.groups;
+     }
++    partial += active != 0 && active != feed.m / 4;
++    different += last > first;
++    max_skew = std::max(max_skew, high - low);
++    check(high - low <= WideFeed::pairs && (!lock || high == low), "consumer skew");
++    if (done)
++      std::cerr << "PROBE," << partial << ',' << different << ',' << max_skew << ','
++                << max_ack_groups << '\n';
+     feed.receive(bus);
+     ++stats.issue_cycles[active];
+--- a/model/cmodel/src/sm_feed.hpp
++++ b/model/cmodel/src/sm_feed.hpp
+@@ -1,3 +1,4 @@
+ #pragma once
++#include <cstdlib>
+ #include "operand_window.hpp"
+
+@@ -22,4 +23,6 @@
+   unsigned                       sent_a[2]{};
+   bool                           guarded{};
++  bool lag = std::getenv("TC_LAG") != nullptr;
++  unsigned previous_oldest{};
+   WideFeed(Shape shape, std::size_t addr)
+       : m(static_cast<unsigned>(shape.m)),
+@@ -77,4 +80,8 @@
+     for (auto& l : local)
+       oldest = std::min(oldest, l.consumed);
++    const unsigned current = oldest;
++    if (lag)
++      oldest = previous_oldest;
++    previous_oldest = current;
+     const unsigned count = n / 2;
+     if (oldest == count * steps)

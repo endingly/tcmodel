@@ -1,22 +1,31 @@
 # tcmodel
 
-当前主线只构建 FP16 封闭作业的[功能模型](docs/fmodel.md)和[单流水周期模型](docs/cmodel_timing.md)。`tcmodel::Fp16Pipeline` 默认采用方案 C 八拍，构造时指定 `tcmodel::Fp16Finalization::baseline` 可切换到十拍。两者每步完成一次 K16 点积及 FP32 反馈，整份作业仅返回最终 D。
+tcmodel 是一个用 C++20 和 SystemC 开发的张量计算架构研究项目，用于验证 FP16 矩阵乘法与 FP32 累加的数值结果，评估流水线调度和存储访问对吞吐的影响。
 
-[单流水实测](docs/single_fp16.md) · [独立审计](docs/single_migration_audit.md) · [八流水协同分析](docs/single_cooperation.md) · [旧模型回放](.history/deprecated/README.md)
+## 项目结构
 
-## 构建和验证
+- [model/fmodel/](model/fmodel/) 提供功能模型，计算数值参考结果。
+- [model/cmodel/](model/cmodel/) 提供周期模型，模拟流水线、共享存储和张量存储。
+- [scripts/](scripts/) 存放实验与分析脚本。
+- [docs/](docs/) 存放模型说明、实验报告和数据。
 
-设置 VCPKG_ROOT，使用 CMake 预设、Ninja、GCC 和 Python。仅构建功能模型可设 `-DTCMODEL_BUILD_CMODEL=OFF`。
+## 编译与测试
+
+在 Linux 上安装支持 C++20 的 GCC、CMake 3.25 或更高版本、Ninja、Python 3 和 vcpkg。将 `VCPKG_ROOT` 设为 vcpkg 根目录，在项目根目录执行以下命令。
 
 ```bash
 cmake --preset linux-gcc-release
 cmake --build --preset linux-gcc-release
 ctest --preset linux-gcc-release
-B=out/build/linux-gcc-release
-"$B/model/cmodel/fp16_study" > "$B/native_c.csv"
-"$B/model/cmodel/fp16_study" --baseline > "$B/native_baseline.csv"
-cmp "$B/native_c.csv" docs/experiments/dp16_lza/native_c.csv
-cmp "$B/native_baseline.csv" docs/experiments/dp16_lza/native_baseline.csv
 ```
 
-C++20 调用方分别链接 `tcmodel::fmodel`、`tcmodel::cmodel`。旧通用接口、CooperativeMma、其他算术候选、相关脚本与 RTL 实验保存在独立的 [.history/deprecated](.history/deprecated/README.md)，不参加主线构建或安装。切换版本请使用干净的安装前缀，避免混入旧头文件。
+## 使用
+
+运行单 SM 与单流水线示例，查看 CSV 格式的周期数、访存量和吞吐数据。
+
+```bash
+./out/build/linux-gcc-release/model/cmodel/sm_study
+./out/build/linux-gcc-release/model/cmodel/fp16_study
+```
+
+在 CMake 项目中使用时，按需链接 [功能模型](docs/fmodel.md) `tcmodel::fmodel` 或 [周期模型](docs/cmodel_timing.md) `tcmodel::cmodel`。

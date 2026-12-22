@@ -1,0 +1,5 @@
+case,points,exact_grid,diff
+unit_scale_pairs,16384,16129,0
+directed,11,8,0
+finite_c_fields,16320,16320,0
+cancel_pair,4096,4096,0

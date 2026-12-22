@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <tcmodel/cmodel/fp16_pipeline.hpp>
 #include <variant>
@@ -29,12 +30,6 @@ struct Tile {
   }
 };
 
-struct Panel {
-  Tile                tile;
-  std::vector<Vector> data;
-  explicit Panel(Tile t) : tile(t), data(t.m + t.n) {}
-};
-
 inline void check(bool condition, const char* message) {
   if (!condition)
     throw std::logic_error(message);
@@ -45,162 +40,160 @@ struct Result {
   Line     d;
 };
 
-// 每行 256 bit 1R1W。version 为该行下一次可供给的 K 步。
-struct Accumulator {
-  std::vector<Line>                    data;
-  std::vector<std::optional<unsigned>> version;
-  const unsigned                       batches;
-  explicit Accumulator(unsigned size) : data(size), version(size), batches(size) {}
-  std::optional<unsigned> read_row, written_row;
-  void begin_cycle() {
-    read_row.reset();
-    written_row.reset();
-  }
-  bool ready(unsigned batch) const { return version[batch % batches] == batch / batches; }
-  Line read(unsigned batch) {
-    const auto row = batch % batches;
-    check(!read_row && written_row != row && ready(batch), "累加器读口冲突或版本错误");
-    read_row = row;
-    version[row].reset();
-    return data[row];
-  }
-  void write(unsigned batch, const Line& value) {
-    const auto row = batch % batches;
-    check(!written_row && read_row != row && !version[row], "累加器写口冲突或覆盖未读版本");
-    written_row  = row;
-    data[row]    = value;
-    version[row] = batch / batches;
+using DotGroup = std::array<dp_detail::Register, lanes>;
+using RootLine = std::array<PartialBits, lanes>;
+// 每沿只译出一次使能，批号不下发到各路乘加器。
+template <unsigned N>
+struct ArrayControl {
+  std::array<bool, N> enable;
+  bool                read_c, add_c;
+  ArrayControl(std::span<const std::optional<unsigned>> ids, unsigned skip) {
+    check(ids.size() == N, "算术级数错误");
+    for (unsigned i = 0; i < N; ++i)
+      enable[i] = ids[i].has_value();
+    read_c = ids[N - 4] && *ids[N - 4] >= skip;
+    add_c  = ids[N - 3] && *ids[N - 3] >= skip;
   }
 };
 
-class Array {
-  using Group = std::array<dp_detail::Register, lanes>;
-  struct Input {
-    std::array<Vector, 4> a;
-    std::array<Vector, 2> b;
-  } input{};
-  struct Roots {
-    unsigned                       batch;
-    std::array<PartialBits, lanes> values;
-  };
-  // S0 锁存六个向量，S1～S3 由所有切分共用。
-  std::array<Group, 3>                   dp{};
-  std::array<std::optional<unsigned>, 4> tags{};
-  std::optional<Roots>                   roots;
-  std::optional<Line>                    operands;
-  std::array<std::optional<Result>, 2>   add{};
+struct JointTail {
+  static constexpr unsigned       latency = 8;
+  std::array<PredictedSum, lanes> sums{};
+  void advance(const DotGroup& six, const std::array<bool, latency>& enable, RootLine& out) {
+    if (enable[4])
+      for (unsigned i = 0; i < lanes; ++i)
+        out[i] = correct_and_round(sums[i]);
+    if (enable[3])
+      for (unsigned i = 0; i < lanes; ++i)
+        sums[i] = compress_and_predict(six[i]);
+  }
+};
 
-  struct Joint {
-    std::array<PredictedSum, lanes> sums{};
-    std::optional<unsigned>         batch;
-    void advance(const Group& six, std::optional<unsigned> id, std::optional<Roots>& out) {
-      if (batch) {
-        out = Roots{*batch, {}};
-        for (unsigned i = 0; i < lanes; ++i)
-          out->values[i] = correct_and_round(sums[i]);
-      }
-      batch = id;
-      if (id)
-        for (unsigned i = 0; i < lanes; ++i)
-          sums[i] = compress_and_predict(six[i]);
-    }
+// 十拍逐拍保留 S4、CPA、规格化及根舍入。
+struct BaselineTail {
+  static constexpr unsigned        latency = 10;
+  std::array<CarrySavePair, lanes> s4{};
+  struct Sum {
+    WideWord      value;
+    CarrySavePair flags;
   };
-
-  // 十拍对照逐拍保留 S4、CPA、规格化及根舍入。每批只传一个公共批次号。
-  struct Baseline {
-    std::array<CarrySavePair, lanes> s4{};
-    struct Sum {
-      WideWord      value;
-      CarrySavePair flags;
-    };
-    std::array<Sum, lanes>            sums{};
-    std::array<WideNormalized, lanes> norms{};
-    std::optional<unsigned>           pair_id, sum_id, norm_id;
-    void advance(const Group& six, std::optional<unsigned> id, std::optional<Roots>& out) {
+  std::array<Sum, lanes>            sums{};
+  std::array<WideNormalized, lanes> norms{};
+  void advance(const DotGroup& six, const std::array<bool, latency>& enable, RootLine& out) {
+    const auto id = enable[3], pair_id = enable[4], sum_id = enable[5], norm_id = enable[6];
+    for (unsigned i = 0; i < lanes; ++i) {
       if (norm_id)
-        out = Roots{*norm_id, {}};
-      for (unsigned i = 0; i < lanes; ++i) {
-        if (norm_id)
-          out->values[i] = pack_csa87(norms[i]);
-        if (sum_id)
-          norms[i] = normalize_csa87(sums[i].value, sums[i].flags);
-        if (pair_id) {
-          auto value = cpa87(s4[i]);
-          value.high &= mask_hi85;
-          if (value.high & 0x100000U)
-            value.high |= 0x600000U;
-          const auto& p = s4[i];
-          sums[i]       = {value, {{}, {}, p.nan, p.pos_inf, p.neg_inf, p.all_neg_zero}};
-        }
-        if (id) {
-          auto v = six[i];
-          dp_detail::execute_dp16(v, {dp_detail::Unit::reduce, 1});
-          s4[i] = v.pair;
-        }
+        out[i] = pack_csa87(norms[i]);
+      if (sum_id)
+        norms[i] = normalize_csa87(sums[i].value, sums[i].flags);
+      if (pair_id) {
+        auto value = cpa87(s4[i]);
+        value.high &= mask_hi85;
+        if (value.high & 0x100000U)
+          value.high |= 0x600000U;
+        const auto& p = s4[i];
+        sums[i]       = {value, {{}, {}, p.nan, p.pos_inf, p.neg_inf, p.all_neg_zero}};
       }
-      norm_id = sum_id;
-      sum_id  = pair_id;
-      pair_id = id;
+      if (id) {
+        auto v = six[i];
+        dp_detail::execute_dp16(v, {dp_detail::Unit::reduce, 1});
+        s4[i] = v.pair;
+      }
     }
-  };
-  std::variant<Joint, Baseline>    tail;
+  }
+};
+
+// 一条流水只保存算术数据。沿前批号和有效位由调用者提供，气泡不改写对应级。
+template <typename Tail>
+class ArrayData {
+  std::array<Vector, 4>            a_hold{};
+  std::array<Vector, 2>            b_hold{};
+  std::array<DotGroup, 3>          dp{};
+  Tail                             tail{};
+  RootLine                         roots{};
+  Line                             operands{};
+  std::array<Line, 2>              add{};
   static constexpr dp_detail::Step stages[] = {{dp_detail::Unit::multiply},
                                                {dp_detail::Unit::align},
                                                {dp_detail::Unit::reduce, 0}};
 
-  void advance_dot(const Panel* panel, unsigned batch) {
+ public:
+  static constexpr unsigned latency = Tail::latency;
+  void tick(const Vector* a, const Vector* b, const ArrayControl<latency>& control, const Line* c,
+            Line* d) {
     using namespace dp_detail;
-    roots.reset();
-    std::visit([&](auto& stage) { stage.advance(dp[2], tags[3], roots); }, tail);
+    const auto& enable = control.enable;
+    check(enable.back() == (d != nullptr) && control.read_c == (c != nullptr), "C/D 使能错位");
+    // 从末级向前推进，全部读取沿前数据。
+    if (d)
+      *d = add[1];
+    if (enable[latency - 2])
+      add[1] = add[0];
+    if (enable[latency - 3])
+      for (unsigned i = 0; i < lanes; ++i)
+        add[0][i] =
+            finish_partial(roots[i], control.add_c ? std::optional{operands[i]} : std::nullopt);
+    if (c)
+      operands = *c;
+    tail.advance(dp[2], enable, roots);
     for (unsigned s = 3; s > 0; --s) {
-      tags[s] = tags[s - 1];
-      if (!tags[s])
+      if (!enable[s - 1])
         continue;
       for (unsigned i = 0; i < lanes; ++i) {
         auto& v = dp[s - 1][i];
         if (s == 1) {
           v         = {};
-          v.request = {input.a[i / 2], input.b[i % 2], 16, *tags[s]};
+          v.request = {a_hold[i / 2], b_hold[i % 2], 16};
         } else
           v = dp[s - 2][i];
         execute_dp16(v, stages[s - 1]);
       }
     }
-    tags[0].reset();
-    if (!panel)
+    if (!b)
       return;
-    if (panel->tile.column(batch) == 0)
-      std::copy_n(panel->data.data() + panel->tile.row(batch), 4, input.a.begin());
-    const auto b = panel->tile.m + panel->tile.column(batch);
-    std::copy_n(panel->data.data() + b, 2, input.b.begin());
-    tags[0] = batch;
+    if (a)
+      std::copy_n(a, 4, a_hold.begin());
+    std::copy_n(b, 2, b_hold.begin());
   }
+};
+
+// 仅独立单流水入口自带批号延迟线。SM 直接驱动所选切分的 ArrayData。
+class Array {
+  using Fast = ArrayData<JointTail>;
+  using Long = ArrayData<BaselineTail>;
+  std::variant<Fast, Long>                           data;
+  std::array<std::optional<unsigned>, Long::latency> tags{};
 
  public:
-  explicit Array(Fp16Finalization mode) : tail(Joint{}) {
+  explicit Array(Fp16Finalization mode) {
     if (mode == Fp16Finalization::baseline)
-      tail.emplace<Baseline>();
+      data.emplace<Long>();
     else
       check(mode == Fp16Finalization::cpa_lza, "未知最终化路径");
   }
-  unsigned latency() const { return std::holds_alternative<Joint>(tail) ? 8 : 10; }
+  unsigned latency() const {
+    return std::holds_alternative<Fast>(data) ? Fast::latency : Long::latency;
+  }
 
-  std::optional<Result> tick(const Panel* panel, unsigned batch, bool overwrite, Accumulator& acc) {
-    auto out = add[1];
-    add[1]   = add[0];
-    add[0].reset();
-    if (roots) {
-      check(operands.has_value() == (!overwrite || roots->batch >= acc.batches), "C 有效位错位");
-      add[0] = Result{roots->batch, {}};
-      for (unsigned i = 0; i < lanes; ++i)
-        add[0]->d[i] = finish_partial(roots->values[i],
-                                      operands ? std::optional{(*operands)[i]} : std::nullopt);
-    }
-    operands.reset();
-    advance_dot(panel, batch);
-    // 与根值锁存同拍读取本地行，下一拍进入加法。
-    if (roots && (!overwrite || roots->batch >= acc.batches))
-      operands = acc.read(roots->batch);
+  template <typename CSource>
+  std::optional<Result> tick_vectors(const Vector* a, const Vector* b, unsigned batch,
+                                     bool overwrite, CSource& acc) {
+    const auto          n    = latency();
+    const unsigned      skip = overwrite ? acc.batches : 0;
+    std::optional<Line> c;
+    if (auto id = tags[n - 4]; id && *id >= skip)
+      c = acc.read(*id);
+    std::optional<Result> out;
+    if (auto id = tags[n - 1])
+      out = Result{*id, {}};
+    std::visit(
+        [&](auto& pipe) {
+          pipe.tick(a, b, {std::span(tags).first(n), skip}, c ? &*c : nullptr,
+                    out ? &out->d : nullptr);
+        },
+        data);
+    std::move_backward(tags.begin(), tags.begin() + n - 1, tags.begin() + n);
+    tags[0] = b ? std::optional{batch} : std::nullopt;
     return out;
   }
 };

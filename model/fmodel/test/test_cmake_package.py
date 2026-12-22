@@ -1,4 +1,4 @@
-"""核验平铺头文件注册、构建目录导出和可迁移安装包的消费者接口。"""
+"""核验平铺与分层头文件注册、构建目录导出和可迁移安装包的消费者接口。"""
 
 from pathlib import Path
 import shutil
@@ -36,9 +36,32 @@ def consumer(cmake, compiler, root, package_dir=None, source_dir=None, component
     (source / "main.cpp").write_text(
         '#include <array>\n'
         '#include <tcmodel/fmodel/fmodel.hpp>\n'
+        '#include <tcmodel/fmodel/tensor_core/dp16/tc_dot.hpp>\n'
+        '#include <tcmodel/fmodel/tensor_core/scale_feed/tc_scale_layout.hpp>\n'
         '#include <tcmodel/fmodel/tmem.hpp>\n'
+        '#include <tcmodel/fmodel/tc_frontend/decoder/tc_decoder.hpp>\n'
         '/** @brief 核验消费者通过目标传播获得头文件路径及 C++20 要求。 */\n'
         'int main() {\n'
+        '  if (tcmodel::decode_tc_float(tcmodel::TcType::e2m1, 2).significand != 2) return 2;\n'
+        '  (void)tcmodel::decode_tc_instruction(tcmodel::TcInstruction{});\n'
+        '  auto raw = tcmodel::make_fp16_ss(128,64,0,4096,{0,0},true);\n'
+        '  raw.kind = tcmodel::TcKind::mxf8f6f4;\n'
+        '  tcmodel::TcInstructionDescriptor desc{raw.kind, tcmodel::TcType::e4m3,\n'
+        '      tcmodel::TcType::e5m2, tcmodel::TcType::f32,128,64};\n'
+        '  desc.scale_type = tcmodel::TcScaleType::ue8m0; desc.scale_a_id = 2;\n'
+        '  raw.idesc = desc.encode(); raw.scale_a=64; raw.scale_b=68; raw.disable_count=0;\n'
+        '  tcmodel::TcScaleLayout layout(raw);\n'
+        '  using Side = tcmodel::TcScaleLayout::Operand;\n'
+        '  if (layout.address(2,Side::a,91) != tcmodel::TmemAddress{91,66} ||\n'
+        '      layout.extract(Side::a,0,0x01234567) != 0x23) return 3;\n'
+        '  desc.kind = raw.kind = tcmodel::TcKind::mxf4nvf4;\n'
+        '  desc.a_type = desc.b_type = tcmodel::TcType::e2m1; desc.scale_a_id = 0;\n'
+        '  raw.idesc = desc.encode(); raw.scale = tcmodel::TcScale::block16;\n'
+        '  if (tcmodel::decode_tc_r78(raw).status != tcmodel::TcDecodeStatus::executable ||\n'
+        '      tcmodel::decode_tc_mx64(raw).status != tcmodel::TcDecodeStatus::unsupported) return 4;\n'
+        '  desc.scale_type = tcmodel::TcScaleType::ue4m3; raw.idesc = desc.encode();\n'
+        '  if (tcmodel::decode_tc_ue4(raw).status != tcmodel::TcDecodeStatus::executable ||\n'
+        '      tcmodel::decode_tc_r78(raw).status != tcmodel::TcDecodeStatus::unsupported) return 5;\n'
         '  std::array<tcmodel::Fp16Bits,128> a{}; a.fill(0x3c00);\n'
         '  tcmodel::TmemStorage tmem; (void)tmem.allocator.allocate(32, 1);\n'
         '  const auto result = tcmodel::evaluate_fp16({8,8,16},a,a,{},tcmodel::AccumulatorMode::overwrite);\n'
@@ -74,6 +97,8 @@ def main(cmake, binary_dir, compiler, libdir):
         shutil.move(prefix, relocated)
         header = relocated / "include/tcmodel/fmodel/fmodel.hpp"
         assert header.is_file() and not header.is_symlink()
+        decoder = header.parent / "tc_frontend/decoder/tc_decoder.hpp"
+        assert decoder.is_file() and not decoder.is_symlink()
         package_dir = relocated / libdir / "cmake/tcmodel"
         exports = "\n".join(path.read_text() for path in package_dir.glob("*.cmake"))
         assert str(source) not in exports and str(binary) not in exports

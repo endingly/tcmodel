@@ -1,0 +1,6 @@
+add_executable(tc_ue4 ue4.cpp)
+target_link_libraries(tc_ue4 PRIVATE tcmodel::cmodel)
+target_compile_options(tc_ue4 PRIVATE -Wall -Wextra -Wpedantic)
+foreach(case 0 1 2 3 4 8 invalid-a invalid-b)
+  add_test(NAME ue4_sm_${case} COMMAND tc_ue4 ${case})
+endforeach()

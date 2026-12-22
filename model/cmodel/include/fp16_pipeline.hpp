@@ -2,10 +2,11 @@
 
 #include <memory>
 #include <tcmodel/cmodel/mma_types.hpp>
+#include <tcmodel/cmodel/tensor_core/fp16_timing.hpp>
 
 namespace tcmodel {
 
-// 单流水主线固定为 16×16 驻留，双槽 B 优先，8 个 DP16 共用批次控制。
+// 单流水主线按至多 16×16 分块逐 K16 回写 TMEM，双槽 B 优先，8 个 DP16 共用批次控制。
 enum class Fp16Finalization {
   cpa_lza,  ///< S3 后两拍，末级 CSA 与 CPA、前导零预测合拍。
   baseline  ///< S3 后四拍，保留独立 S4、CPA、规格化与舍入。
@@ -30,7 +31,7 @@ class Fp16Pipeline : public sc_core::sc_module {
   sc_core::sc_in<MmaRequest>   input{"input"};
   sc_core::sc_out<MmaResponse> output{"output"};
 
-  // 默认方案 C，输入至 FP32 结果为八拍。显式 baseline 恢复原十拍切分。
+  // 默认与分区采用相同切分，独立入口可显式选择 baseline 或 cpa_lza。
   explicit Fp16Pipeline(sc_core::sc_module_name name);
   Fp16Pipeline(sc_core::sc_module_name name, Fp16Finalization mode);
   ~Fp16Pipeline() override;

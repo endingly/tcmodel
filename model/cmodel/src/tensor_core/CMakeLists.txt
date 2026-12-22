@@ -1,0 +1,5 @@
+add_subdirectory(issue_controller)
+if(TCMODEL_TC_EARLY12)
+  add_subdirectory(early12)
+  add_subdirectory(scale_feed)
+endif()

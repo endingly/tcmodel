@@ -1,0 +1,4 @@
+steps,odd,first,last,ack,conflicts_per_partition
+8,0,40,1093,1112,30
+21,0,40,2822,2841,95
+21,1,40,2841,2860,114

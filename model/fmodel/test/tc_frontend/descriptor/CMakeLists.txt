@@ -1,0 +1,3 @@
+add_executable(tc_descriptor_tests descriptor_tests.cpp)
+target_link_libraries(tc_descriptor_tests PRIVATE tcmodel::fmodel)
+add_test(NAME tc_descriptor_fields COMMAND tc_descriptor_tests)

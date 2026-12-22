@@ -56,15 +56,32 @@ struct TmemLayout {
   /** @brief 将行优先元素下标转换成绝对地址，跨区或越界抛出 out_of_range。 */
   [[nodiscard]] TmemAddress address(TmemAllocation h, std::size_t index) const;
 };
+/** @brief 非打包 tcgen05.ld/st.32x32b 子集。按寄存器序号、warp 内线程号排列。 */
+struct TmemWarpFragment {
+  unsigned warp{}, offset{}, count{1};  // warpgroup 内编号、分配内起始列、.xN
+  [[nodiscard]] std::size_t words() const;
+  [[nodiscard]] TmemAddress address(TmemAllocation, std::size_t word) const;
+};
 /** @brief 唯一的 32 位数据阵列，运行期访问必须提供有效分配及绝对地址。 */
 class TmemStorage {
  public:
   TmemAllocator allocator;
   void reset();  ///< 清零数据及分配状态。
+  [[nodiscard]] std::vector<Fp32Bits> load_warp(TmemAllocation, TmemWarpFragment) const;
+  void store_warp(TmemAllocation, TmemWarpFragment, std::span<const Fp32Bits>);
+  /// SS 同址作业。A、B 为行主序，只有首步可覆盖，所有 K16 都逐步写回 FP32。
+  void mma_fp16_chain(TmemAllocation, TmemLayout, std::size_t k, std::span<const Fp16Bits> a,
+                      std::span<const Fp16Bits> b, AccumulatorMode);
+  /// 支持单流水小矩阵及 M64/128 的整条 K16。布局显式指定，整步先读后写。
+  void mma_fp16_k16(TmemAllocation, TmemLayout, std::span<const Fp16Bits> a,
+                    std::span<const Fp16Bits> b, AccumulatorMode);
   /** @throws std::invalid_argument 句柄失效。@throws std::out_of_range 地址不属于该区域。 */
   void check(TmemAllocation h, TmemAddress a) const;
   [[nodiscard]] std::uint32_t read(TmemAllocation h, TmemAddress a) const;
   void write(TmemAllocation h, TmemAddress a, std::uint32_t value);
+  /// 同 lane 偶列起的两个 32 位字。mask 位 0/1 分别选偶列/奇列，未选半字保持。
+  [[nodiscard]] std::uint64_t read_pair(TmemAllocation h, TmemAddress even) const;
+  void write_pair(TmemAllocation h, TmemAddress even, std::uint64_t bits, unsigned mask);
   /** @brief 按行优先导入矩阵，数据量须等于布局元素数。 */
   void store(TmemAllocation h, TmemLayout layout, std::span<const std::uint32_t> data);
   /** @brief 按行优先导出原始位模式。 */

@@ -4,6 +4,10 @@
 
 ## 工程边界
 
+- 在对话回复和项目文档中书写公式时，遵循 [Markdown 公式渲染规则](.agent/markdown-math.md)。
+- 优化思路只要涉及数值原理，就须按[数值原理归档规则](.agent/numerical-principles.md)同步维护 [docs/math/](docs/math/README.md) 下的独立专题和索引，包括尚未实施的方案。
+- 修改根目录 `README.md` 时遵循 [README 维护规则](.agent/readme.md)。
+- 在 fmodel 和 cmodel 中新增或迁移代码时，按[模型目录规则](.agent/model-layout.md)以物理器件及其子模块划分路径。
 - [功能模型](docs/fmodel.md)位于 `model/fmodel/`，负责数值语义、参考结果和功能存储。保持它独立于 SystemC 时序和流水状态。
 - [周期模型](docs/cmodel_timing.md)位于 `model/cmodel/`，负责流水、握手、调度和资源建模。可以调用 fmodel 的功能实现。调整微架构时，明确区分数值变化与周期变化。
 - `scripts/` 存放实验与分析脚本，`docs/` 记录研究结论，`docs/experiments/` 保存可复核的数据。实验候选与默认配置分开记录。

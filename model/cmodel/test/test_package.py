@@ -36,8 +36,11 @@ def consumer(cmake, compiler, root, package_dir, prefixes, components, disable_s
     for header in sorted(include_dir.rglob("*.hpp")):
         relative = header.relative_to(include_dir)
         probe = "_".join(relative.with_suffix("").parts)
-        (source / f"header_{probe}.cpp").write_text(
-            f"#include <tcmodel/cmodel/{relative.as_posix()}>\n", encoding="utf-8")
+        code = f"#include <tcmodel/cmodel/{relative.as_posix()}>\n"
+        if relative.as_posix() == "tc_frontend/tc_frontend.hpp":
+            code += ("#include <type_traits>\n"
+                     "static_assert(std::is_base_of_v<sc_core::sc_module, tcmodel::TcFrontend>);\n")
+        (source / f"header_{probe}.cpp").write_text(code, encoding="utf-8")
     arguments = [cmake, "-S", source, "-B", build, "-G", "Ninja",
                  f"-DCMAKE_CXX_COMPILER={compiler}", "-DCMAKE_BUILD_TYPE=Release",
                  f"-Dtcmodel_DIR={package_dir}", f"-DCMAKE_PREFIX_PATH={prefixes}"]
@@ -50,6 +53,7 @@ def consumer(cmake, compiler, root, package_dir, prefixes, components, disable_s
     run(cmake, "--build", build, "-j", "2")
     run(build / "consumer")
     run(build / "consumer", "--baseline")
+    run(build / "consumer", "--eight")
 
 
 def main(cmake, binary_dir, compiler, libdir, prefixes):
@@ -65,6 +69,7 @@ def main(cmake, binary_dir, compiler, libdir, prefixes):
         shutil.move(prefix, relocated)
         headers = relocated / "include/tcmodel/cmodel"
         assert (headers / "fp16_pipeline.hpp").is_file()
+        assert (headers / "tc_frontend/tc_frontend.hpp").is_file()
         assert not (headers / "deprecated").exists()
         assert not (headers / "cooperative_mma.hpp").exists()
         package = relocated / libdir / "cmake/tcmodel"

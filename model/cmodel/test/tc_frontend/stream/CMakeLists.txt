@@ -1,0 +1,5 @@
+add_executable(tc_stream_tests tc_stream_tests.cpp)
+target_link_libraries(tc_stream_tests PRIVATE tcmodel::cmodel)
+foreach(depth IN ITEMS 1 2 3 4 8)
+  add_test(NAME tc_stream_depth_${depth} COMMAND tc_stream_tests ${depth})
+endforeach()

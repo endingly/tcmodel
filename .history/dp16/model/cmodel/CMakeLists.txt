@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.24)
+project(dp16_multiplier_b LANGUAGES CXX)
+include(CTest)
+find_package(tcmodel CONFIG REQUIRED COMPONENTS cmodel)
+if(BUILD_TESTING)
+  add_subdirectory(test/tensor_core/dp16)
+endif()

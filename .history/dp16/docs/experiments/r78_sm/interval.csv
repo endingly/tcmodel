@@ -1,0 +1,4 @@
+steps,odd,steady_period,full_cycles,sf_packets,c_returns,response
+8,0,133,1024,40,1024,1113
+21,0,133,2688,105,2688,2842
+21,1,134,2688,126,2688,2861

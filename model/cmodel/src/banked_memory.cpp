@@ -100,6 +100,15 @@ BankedMemory::~BankedMemory() = default;
 bool BankedMemory::can_allocate(std::size_t size) const {
   return impl_->find(size).has_value();
 }
+bool BankedMemory::contains(std::size_t base, std::size_t bytes) const {
+  auto it = impl_->allocations.upper_bound(base);
+  if (it == impl_->allocations.begin() || !bytes)
+    return false;
+  const auto [first, size] = *std::prev(it);
+  return base - first < size && bytes <= size - (base - first) &&
+         std::none_of(impl_->released.begin(), impl_->released.end(),
+                      [first](const auto& r) { return r.first == first; });
+}
 std::size_t BankedMemory::allocate(std::size_t size) {
   auto base = impl_->find(size);
   if (!base)

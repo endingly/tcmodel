@@ -1,4 +1,6 @@
+#include "tensor_core/dp16/exact_sum.hpp"
 #include "tcmodel/fmodel/fmodel.hpp"
+#include "tcmodel/fmodel/tmem.hpp"
 
 #include <algorithm>
 #include <array>
@@ -12,118 +14,9 @@ namespace {
 constexpr Fp32Bits sign_mask         = 0x80000000U;
 constexpr Fp32Bits positive_infinity = 0x7f800000U;
 
-/** @brief 以 2^-149 为单位的 320 位无符号整数，仅提供精确累加所需的操作。
- *  @note 最大有限 FP32 的最高有效位为第 276 位；64 个 FP16 乘积不会耗尽余量。
- */
-struct Magnitude {
-  std::array<std::uint64_t, 5> words{};  ///< 低位在前的五个 64 位字。
-
-  /** @brief 将最多 64 位的整数尾数放入指定二进制位置。 */
-  static Magnitude term(std::uint64_t significand, int exponent) {
-    Magnitude  result;
-    const auto shift   = static_cast<unsigned>(exponent + 149);
-    const auto word    = shift / 64;
-    const auto offset  = shift % 64;
-    result.words[word] = static_cast<std::uint64_t>(significand) << offset;
-    if (offset != 0 && word + 1 < result.words.size()) {
-      result.words[word + 1] = static_cast<std::uint64_t>(significand) >> (64 - offset);
-    }
-    return result;
-  }
-
-  /** @brief 判断整数是否为零。 */
-  bool zero() const {
-    return std::all_of(words.begin(), words.end(), [](auto word) { return word == 0; });
-  }
-
-  /** @brief 比较两个整数的大小。 */
-  int compare(const Magnitude& other) const {
-    for (std::size_t i = words.size(); i-- > 0;) {
-      if (words[i] != other.words[i])
-        return words[i] > other.words[i] ? 1 : -1;
-    }
-    return 0;
-  }
-
-  /** @brief 精确相加；调用者保证结果可被 320 位容纳。 */
-  void add(const Magnitude& other) {
-    bool carry = false;
-    for (std::size_t i = 0; i < words.size(); ++i) {
-      const auto sum         = words[i] + other.words[i];
-      const bool first_carry = sum < words[i];
-      const auto result      = sum + static_cast<std::uint64_t>(carry);
-      carry                  = first_carry || result < sum;
-      words[i]               = result;
-    }
-  }
-
-  /** @brief 精确相减；调用者保证当前值不小于减数。 */
-  void subtract(const Magnitude& other) {
-    bool borrow = false;
-    for (std::size_t i = 0; i < words.size(); ++i) {
-      const auto difference   = words[i] - other.words[i];
-      const bool first_borrow = words[i] < other.words[i];
-      const auto result       = difference - static_cast<std::uint64_t>(borrow);
-      borrow                  = first_borrow || difference < static_cast<std::uint64_t>(borrow);
-      words[i]                = result;
-    }
-  }
-
-  /** @brief 返回最高有效位下标；零值返回 -1。 */
-  int highest_bit() const {
-    for (std::size_t i = words.size(); i-- > 0;) {
-      if (words[i] != 0) {
-        return static_cast<int>(i * 64 + 63) - std::countl_zero(words[i]);
-      }
-    }
-    return -1;
-  }
-
-  /** @brief 读取某一位。 */
-  bool bit(unsigned index) const { return ((words[index / 64] >> (index % 64)) & 1U) != 0; }
-
-  /** @brief 判断低 count 位是否包含非零位，用于舍入粘滞位。 */
-  bool any_below(unsigned count) const {
-    for (unsigned i = 0; i < count / 64; ++i) {
-      if (words[i] != 0)
-        return true;
-    }
-    const auto remainder = count % 64;
-    return remainder != 0 && (words[count / 64] & ((std::uint64_t{1} << remainder) - 1)) != 0;
-  }
-
-  /** @brief 右移后提取低 64 位；调用者保证需要的尾数位均在此范围内。 */
-  std::uint64_t shifted(unsigned shift) const {
-    const auto word   = shift / 64;
-    const auto offset = shift % 64;
-    auto       value  = words[word] >> offset;
-    if (offset != 0 && word + 1 < words.size())
-      value |= words[word + 1] << (64 - offset);
-    return value;
-  }
-};
-
-/** @brief 符号与幅度分离的精确整数累加器。 */
-struct SignedMagnitude {
-  Magnitude magnitude;  ///< 当前精确和的绝对值。
-  bool      sign{};     ///< 非零精确和的符号。
-
-  /** @brief 加入一个带符号的完整整数项。 */
-  void add(const Magnitude& value, bool negative) {
-    if (negative == sign) {
-      magnitude.add(value);
-    } else if (magnitude.compare(value) >= 0) {
-      magnitude.subtract(value);
-    } else {
-      auto next = value;
-      next.subtract(magnitude);
-      magnitude = next;
-      sign      = negative;
-    }
-    if (magnitude.zero())
-      sign = false;
-  }
-};
+// 保留 FP16 主线的 320 位累加范围，最低位为 FP32 最小非规格化值。
+using Magnitude = detail::Magnitude<5, -149>;
+using SignedMagnitude = detail::SignedMagnitude<Magnitude>;
 
 /** @brief 对精确整数执行一次 FP32 最近偶数舍入；非规格化结果直接精确编码。 */
 Fp32Bits round_fp32(const SignedMagnitude& value, bool negative_zero = false) {
@@ -350,11 +243,28 @@ bool valid_fp16_operands(Shape shape, std::span<const Fp16Bits> a, std::span<con
               : mode == AccumulatorMode::accumulate && c.size() == m * n);
 }
 
-std::vector<Fp32Bits> evaluate_fp16(Shape shape, std::span<const Fp16Bits> a,
-                                    std::span<const Fp16Bits> b, std::span<const Fp32Bits> c,
-                                    AccumulatorMode mode) {
-  if (!valid_fp16_operands(shape, a, b, c, mode))
-    throw std::invalid_argument("非法 FP16 作业尺寸、输入长度或累加方式");
+bool valid_fp16_sm_operands(Shape shape, std::span<const Fp16Bits> a, std::span<const Fp16Bits> b,
+                            std::span<const Fp32Bits> c, AccumulatorMode mode,
+                            OperandSource source) noexcept {
+  const auto [m, n, k] = shape;
+  if ((m != 64 && m != 128) || !n || n > 256 || n % 8 || !k || k % 16 ||
+      (source != OperandSource::smem && source != OperandSource::tmem) ||
+      k > fp16_smem_bytes / 2 / (source == OperandSource::tmem ? n : m + n))
+    return false;
+  // TS 的 A 和 C/D 分开按整列分配。每行每个 K16 使用 8 个打包字。
+  if (source == OperandSource::tmem &&
+      std::max(TmemGeometry::granule, std::bit_ceil(n)) +
+              std::max(TmemGeometry::granule, std::bit_ceil(k / 2)) >
+          TmemGeometry::columns)
+    return false;
+  return a.size() == m * k && b.size() == n * k &&
+         (mode == AccumulatorMode::overwrite
+              ? c.empty()
+              : mode == AccumulatorMode::accumulate && c.size() == m * n);
+}
+static std::vector<Fp32Bits> evaluate_dense(Shape shape, std::span<const Fp16Bits> a,
+                                            std::span<const Fp16Bits> b,
+                                            std::span<const Fp32Bits> c, AccumulatorMode mode) {
   const auto [m, n, k] = shape;
   std::vector<Fp32Bits> d(m * n);
   // 直接遍历输出坐标，不共享周期模型的分块、地址生成或锁步控制。
@@ -372,5 +282,19 @@ std::vector<Fp32Bits> evaluate_fp16(Shape shape, std::span<const Fp16Bits> a,
       d[i * n + j] = *acc;
     }
   return d;
+}
+std::vector<Fp32Bits> evaluate_fp16(Shape shape, std::span<const Fp16Bits> a,
+                                    std::span<const Fp16Bits> b, std::span<const Fp32Bits> c,
+                                    AccumulatorMode mode) {
+  if (!valid_fp16_operands(shape, a, b, c, mode))
+    throw std::invalid_argument("非法 FP16 作业尺寸、输入长度或累加方式");
+  return evaluate_dense(shape, a, b, c, mode);
+}
+std::vector<Fp32Bits> evaluate_fp16_sm(Shape shape, std::span<const Fp16Bits> a,
+                                       std::span<const Fp16Bits> b, std::span<const Fp32Bits> c,
+                                       AccumulatorMode mode, OperandSource source) {
+  if (!valid_fp16_sm_operands(shape, a, b, c, mode, source))
+    throw std::invalid_argument("非法 FP16 作业尺寸、输入长度或累加方式");
+  return evaluate_dense(shape, a, b, c, mode);
 }
 }

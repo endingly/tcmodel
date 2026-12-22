@@ -96,6 +96,60 @@ TmemAddress TmemLayout::address(TmemAllocation h, std::size_t index) const {
   const auto row = index / columns;
   return {first_lane + row + (half_lanes ? row / 16 * 16 : 0), h.base + offset + index % columns};
 }
+std::size_t TmemWarpFragment::words() const {
+  if (warp >= G::partitions || !std::has_single_bit(count) || count > 128)
+    throw std::invalid_argument("非法的 .32x32b warp 或重复次数");
+  return G::local_lanes * count;
+}
+TmemAddress TmemWarpFragment::address(TmemAllocation h, std::size_t word) const {
+  if (word >= words() || h.lanes != TmemLanes::full || h.base >= G::columns ||
+      h.columns > G::columns - h.base || offset >= h.columns || count > h.columns - offset)
+    throw std::out_of_range("warp 访问超过 TMEM 整列分配");
+  return {warp * G::local_lanes + word % G::local_lanes, h.base + offset + word / G::local_lanes};
+}
+std::vector<Fp32Bits> TmemStorage::load_warp(TmemAllocation h, TmemWarpFragment f) const {
+  std::vector<Fp32Bits> values(f.words());
+  for (std::size_t i = 0; i < values.size(); ++i)
+    values[i] = read(h, f.address(h, i));
+  return values;
+}
+void TmemStorage::store_warp(TmemAllocation h, TmemWarpFragment f,
+                             std::span<const Fp32Bits> values) {
+  if (values.size() != f.words())
+    throw std::invalid_argument("warp 寄存器长度错误");
+  for (std::size_t i = 0; i < values.size(); ++i)
+    write(h, f.address(h, i), values[i]);
+}
+void TmemStorage::mma_fp16_chain(TmemAllocation h, TmemLayout l, std::size_t k,
+                                 std::span<const Fp16Bits> a, std::span<const Fp16Bits> b,
+                                 AccumulatorMode mode) {
+  // 整列分配。M64 每区使用低 16 行，另外半区不参与读写。
+  if (h.lanes != TmemLanes::full || l.first_lane || l.half_lanes != (l.rows == 64))
+    throw std::invalid_argument("非法 SM 驻留布局");
+  check(h, l.address(h, 0));
+  const Shape shape{l.rows, l.columns, k};
+  // 先校验整份输入，避免短 B 在后续步骤失败时已改写部分 D。
+  if (!valid_fp16_sm_operands(shape, a, b, {}, AccumulatorMode::overwrite) ||
+      (mode != AccumulatorMode::accumulate && mode != AccumulatorMode::overwrite))
+    throw std::invalid_argument("非法 SS 指令链");
+  std::vector<Fp16Bits> rows(l.rows * 16);
+  for (std::size_t u = 0; u < k; u += 16) {
+    for (std::size_t i = 0; i < l.rows; ++i)
+      std::copy_n(a.begin() + i * k + u, 16, rows.begin() + i * 16);
+    mma_fp16_k16(h, l, rows, b.subspan(u * l.columns, 16 * l.columns),
+                 u ? AccumulatorMode::accumulate : mode);
+  }
+}
+void TmemStorage::mma_fp16_k16(TmemAllocation h, TmemLayout l, std::span<const Fp16Bits> a,
+                               std::span<const Fp16Bits> b, AccumulatorMode mode) {
+  auto c = mode == AccumulatorMode::accumulate ? load(h, l) : std::vector<Fp32Bits>{};
+  // 切分只影响发射顺序。按逻辑矩阵求整条 K16，C/D 由显式布局映射到物理 lane。
+  const Shape shape{l.rows, l.columns, 16};
+  if (l.rows == 64 || l.rows == 128)
+    store(h, l, evaluate_fp16_sm(shape, a, b, c, mode));
+  else
+    store(h, l, evaluate_fp16(shape, a, b, c, mode));
+}
 void TmemStorage::reset() {
   allocator.reset();
   std::fill(data_.begin(), data_.end(), 0);
@@ -115,6 +169,24 @@ std::uint32_t TmemStorage::read(TmemAllocation h, TmemAddress a) const {
 void TmemStorage::write(TmemAllocation h, TmemAddress a, std::uint32_t value) {
   check(h, a);
   data_[a.lane * G::columns + a.column] = value;
+}
+std::uint64_t TmemStorage::read_pair(TmemAllocation h, TmemAddress a) const {
+  check(h, a);
+  if (a.column % 2)
+    throw std::invalid_argument("TMEM 列对必须从偶列开始");
+  // 整列分配起点和宽度均为 32 的倍数，偶列的另一半一定在同一分配内。
+  const auto i = a.lane * G::columns + a.column;
+  return data_[i] | (std::uint64_t{data_[i + 1]} << 32);
+}
+void TmemStorage::write_pair(TmemAllocation h, TmemAddress a, std::uint64_t bits, unsigned mask) {
+  check(h, a);
+  if (a.column % 2 || !mask || mask > 3)
+    throw std::invalid_argument("TMEM 列对基址或掩码非法");
+  const auto i = a.lane * G::columns + a.column;
+  if (mask & 1)
+    data_[i] = static_cast<std::uint32_t>(bits);
+  if (mask & 2)
+    data_[i + 1] = static_cast<std::uint32_t>(bits >> 32);
 }
 void TmemStorage::store(TmemAllocation h, TmemLayout l, std::span<const std::uint32_t> data) {
   (void)l.address(h, 0);
